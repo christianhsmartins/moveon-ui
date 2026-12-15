@@ -1,3 +1,186 @@
 # moveon-ui
 
-Design system da plataforma Moveon.
+Design system da plataforma Moveon. A fonte de verdade do design é o arquivo "Guia de bordo - Design System" no Figma.
+
+A maior parte do sistema vive em CSS:
+
+- **Tokens** como CSS custom properties, gerados das variáveis do Figma.
+- **Uma classe por componente** (`.mo-button`, `.mo-card`…), escrita em Sass, que funciona em qualquer HTML.
+- **React como camada fina**: componentes que só montam a marcação e as classes.
+- **Comportamento em hooks** (o equivalente em React às diretivas): abas, diálogo, menu, tooltip, foco por setas. O CSS lê os atributos ARIA que eles aplicam.
+
+## Ver a documentação
+
+```bash
+npm install
+npm run docs        # abre em http://localhost:5173
+```
+
+A documentação mostra todos os tokens e componentes ao vivo, com troca de tema. `?theme=dark` abre direto no escuro.
+
+## Usar no app
+
+```bash
+npm install @moveon/ui
+```
+
+```tsx
+// Tudo de uma vez (13,7 kB gzip)
+import '@moveon/ui/styles.css';
+
+// Ou só o que a tela usa (tokens + base + botão: 4,9 kB gzip)
+import '@moveon/ui/tokens.css';
+import '@moveon/ui/base.css';
+import '@moveon/ui/css/button.css';
+
+import { Button, Field, Input, useTabs } from '@moveon/ui';
+```
+
+Sem React, as mesmas classes servem em qualquer marcação:
+
+```html
+<button class="mo-button mo-button--primary mo-button--lg">Salvar</button>
+<label class="mo-switch"><input type="checkbox" role="switch" /> Receber lembretes</label>
+```
+
+Em Sass, o pacote expõe mixins e uma função para ler tokens:
+
+```scss
+@use '@moveon/ui/scss' as mo;
+
+.minha-tela {
+  padding: mo.token('space/24');
+  @include mo.text-style(h2);
+
+  @include mo.down(mobile) {
+    padding: mo.token('space/16');
+  }
+}
+```
+
+A fonte Inter não vem no pacote. Instale no app (por exemplo `@fontsource-variable/inter`) e sirva do próprio domínio, sem depender de CDN de terceiros.
+
+## Tokens
+
+O Figma tem três coleções de variáveis, e o código espelha as três:
+
+| Camada | Arquivo | Vira | Exemplo |
+| --- | --- | --- | --- |
+| Primitivos | `tokens/primitives.tokens` | `--mo-color-primary-500`, `--mo-space-16` | valores crus |
+| Tema (claro e escuro) | `tokens/themes.tokens` | `--mo-bg-surface`, `--mo-text-primary` | muda com `data-theme` |
+| Componente (desktop, tablet, mobile) | `tokens/components.tokens` | `--mo-button-md-h` | muda por largura de tela |
+| Tipografia | `tokens/typography.tokens` | `--mo-typography-h1-font-size` | estilos de texto |
+
+`npm run tokens` lê esses arquivos e gera `src/styles/generated/` (não versionado). O nome do token no Figma vira o nome da custom property trocando `/` por `-`: `brand/subtle-hover` é `--mo-brand-subtle-hover`.
+
+Regras de uso:
+
+- Em componente e tela, use tokens de **tema** e de **componente**. Primitivos servem para compor os outros.
+- Medidas saem em `rem` (respeitam o zoom de texto do navegador); raio e borda em `px`.
+- Os modos do Figma viram media queries: tablet até 1023px, mobile até 767px. No mobile, por exemplo, o botão regular passa de 40px para 48px de altura.
+
+### Atualizar a partir do Figma
+
+1. Mudou uma variável no Figma: edite a linha correspondente em `tokens/*.tokens`.
+2. Rode `npm run check`. Ele regenera os tokens, confere tipos e contraste e faz o build.
+3. Abra `npm run docs` para ver o resultado.
+
+Hoje `components.tokens` cobre os componentes já implementados (310 das 1.217 variáveis da coleção). Ao implementar um componente novo, copie as variáveis dele do Figma para o arquivo.
+
+### Temas
+
+```html
+<html data-theme="light">   <!-- light, dark ou auto (segue o sistema) -->
+<section data-theme="dark">…</section>   <!-- vale também para um trecho -->
+```
+
+## Acessibilidade (WCAG 2.1 AA)
+
+- `npm run check:contrast` confere os pares de cor usados pelos componentes nos dois temas e quebra o build se algum ficar abaixo do mínimo.
+- `tokens/overrides.tokens` lista onde o código diverge do Figma para passar em AA (por exemplo `text/muted`, que no Figma dá 2,5:1). Cada linha tem o motivo. Corrigindo no Figma, apague a linha.
+- Aviso conhecido: branco sobre o início índigo do gradiente de IA dá 4,47:1 (mínimo 4,5). Precisa de ajuste no Figma.
+- Controles usam elementos nativos sempre que possível (`<dialog>`, `<details>`, `<progress>`, inputs), então foco, teclado e leitor de tela vêm do navegador.
+- Foco sempre visível (`:focus-visible`), animações respeitam `prefers-reduced-motion`, e a página reflui até 320px sem rolagem horizontal.
+
+## Convenções de CSS
+
+- Prefixo `mo-`, BEM: `.mo-card`, `.mo-card--subtle`, `.mo-card__title`.
+- Estado vem de pseudo-classes e atributos, não de classes: `:hover`, `:disabled`, `aria-selected`, `aria-current`, `aria-pressed`, `aria-expanded`, `aria-invalid`, `aria-busy`.
+- Cada arquivo em `src/styles/components/` importa só os tokens do próprio componente, por isso dá para carregar um CSS por vez.
+- O gradiente rosa e roxo (`--mo-gradient-ai`) é reservado para conteúdo e ações da IA.
+
+## Estrutura
+
+```
+tokens/            variáveis do Figma em texto (fonte dos tokens)
+scripts/           gerador de tokens, checagem de contraste e build do CSS
+src/styles/        Sass: abstracts (mixins), tokens, base e components
+src/react/         componentes finos e hooks de comportamento
+docs/              documentação (Vite), roda em localhost
+```
+
+## Scripts
+
+| Comando | O que faz |
+| --- | --- |
+| `npm run docs` | Documentação em `http://localhost:5173` |
+| `npm run tokens` | Gera as custom properties a partir de `tokens/` |
+| `npm run build` | Gera `dist/`: CSS (tudo, tokens, base e um por componente), JS (ESM e CJS) e tipos |
+| `npm run check` | Tokens, tipos, contraste e build. Rode antes de abrir PR |
+| `npm run release:dry` | `check` e mostra o que entraria no pacote, sem publicar |
+
+## Publicação
+
+O pacote vai para o npm público como `@moveon/ui`. O escopo `@moveon` precisa ser uma organização do npm controlada pela equipe. Se o nome não estiver livre, troque o `name` no `package.json` e os exemplos de import.
+
+Como a publicação funciona, seguindo o plano de segurança:
+
+- **Sem token guardado.** O workflow `release.yml` se identifica no npm por OIDC (trusted publishing) e gera provenance, que liga cada versão ao commit e ao build que a produziu.
+- **Aprovação com 2FA.** A CI só deixa a versão em espera (`npm stage publish`). Ela vai ao ar quando uma pessoa roda `npm stage approve`, que pede o segundo fator.
+- **Conteúdo conferido.** O pacote leva só `dist/` e `src/styles/` (lista `files`). Confira com `npm run release:dry`.
+- **Sem script de instalação.** `.npmrc` tem `ignore-scripts=true`. Por isso `prepack` e `prepublishOnly` também não rodam, e o build é sempre explícito (`npm run check`).
+
+### Preparação, uma única vez
+
+1. Crie a organização `moveon` em npmjs.com (gratuita para pacotes públicos) e ative 2FA na conta.
+2. Faça a primeira publicação da sua máquina, a partir da `main`. O npm só aceita configurar o trusted publisher para um pacote que já existe, então esta versão sai sem provenance.
+
+   ```bash
+   npm login
+   npm ci && npm run check
+   npm publish
+   ```
+
+3. No npmjs.com, em Settings do pacote, seção Trusted Publisher, escolha GitHub Actions e preencha: usuário `christianhsmartins`, repositório `moveon-ui`, workflow `release.yml`, environment `npm`. Deixe marcado só o `npm stage publish`. O mesmo pela linha de comando:
+
+   ```bash
+   npm trust github @moveon/ui --file release.yml --repo christianhsmartins/moveon-ui --env npm --allow-stage-publish
+   ```
+
+   Segundo a documentação do npm, uma configuração nova expira se não publicar em até 2 dias. Faça este passo perto do primeiro release.
+
+4. Ainda em Settings, em Publishing access, marque "Require two-factor authentication and disallow tokens".
+5. Opcional: em Settings do repositório no GitHub, Environments, `npm`, adicione um revisor obrigatório.
+
+### A cada versão
+
+1. Suba a versão em um PR: `npm version patch --no-git-tag-version` (ou `minor`, `major`).
+2. Depois do merge, publique um Release no GitHub com a tag `vX.Y.Z` igual à versão do `package.json`. O workflow confere a tag, roda `npm run check` e envia a versão para aprovação.
+3. Aprove da sua máquina:
+
+   ```bash
+   npm stage list @moveon/ui
+   npm stage approve <stage-id>
+   ```
+
+Versões com sufixo, como `0.2.0-beta.1`, saem com a tag `next` e não viram `latest`.
+
+Os comandos `npm stage` e `npm trust` foram conferidos com o npm 11.21.3, que vem com o Node 24. O fluxo completo só será exercitado no primeiro release real.
+
+O pacote está como `"license": "UNLICENSED"`: o código fica visível, mas com todos os direitos reservados. Troque se a intenção for outra.
+
+Para testar no app antes de publicar: `npm run build && npm pack` e instale o `.tgz` gerado.
+
+## O que ainda não está aqui
+
+Do Figma, ficaram para as próximas entregas: Calendar, date e time picker, Stepper, Agenda, Notification (painel), Popover, Drawer, Combobox, Command palette, Slider, Rating, File upload, Rich text editor, Tree, Timeline, Carousel, Header e footer, Hero e o conjunto de ícones.

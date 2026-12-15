@@ -1,0 +1,44 @@
+@use '../generated/components/link';
+@use '../abstracts' as *;
+
+.mo-link {
+  @include unstyled-control;
+  @include text-style(medium-bold);
+  @include focus-ring;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mo-link-gap);
+  border-radius: var(--mo-link-radius);
+  color: var(--mo-text-brand);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+
+  @include hover {
+    text-decoration-thickness: 2px;
+  }
+
+  @include disabled {
+    opacity: var(--mo-link-opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  &--neutral {
+    color: var(--mo-text-primary);
+  }
+
+  &--sm {
+    @include text-style(small-bold);
+  }
+
+  > svg {
+    flex: none;
+    width: var(--mo-link-icon-md);
+    height: var(--mo-link-icon-md);
+  }
+
+  &--sm > svg {
+    width: var(--mo-link-icon-sm);
+    height: var(--mo-link-icon-sm);
+  }
+}

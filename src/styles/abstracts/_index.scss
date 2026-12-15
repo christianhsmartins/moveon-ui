@@ -1,0 +1,114 @@
+// Mixins e funções públicos. Não emite CSS.
+// Uso no app: @use '@moveon/ui/scss' as mo;
+@use 'sass:map';
+@use 'sass:string';
+
+$breakpoints: (
+  tablet: 1023.98px,
+  mobile: 767.98px,
+);
+
+$text-styles: display-large, display-medium, display-small, h1, h2, h3, large, large-bold, medium, medium-bold, small,
+  small-bold, code;
+
+/// Lê um token como custom property: mo.token('space/16') devolve var(--mo-space-16).
+@function token($name) {
+  $out: '';
+  @for $i from 1 through string.length($name) {
+    $c: string.slice($name, $i, $i);
+    @if $c == '/' {
+      $c: '-';
+    }
+    $out: $out + $c;
+  }
+  @return var(--mo-#{$out});
+}
+
+/// Aplica um estilo de texto do Figma (h1, medium, small-bold...).
+@mixin text-style($name) {
+  font-family: var(--mo-typography-#{$name}-font-family);
+  font-size: var(--mo-typography-#{$name}-font-size);
+  font-weight: var(--mo-typography-#{$name}-font-weight);
+  line-height: var(--mo-typography-#{$name}-line-height);
+  letter-spacing: var(--mo-typography-#{$name}-letter-spacing);
+}
+
+/// Estilos a partir de um modo do Figma para baixo: tablet (até 1023px) ou mobile (até 767px).
+@mixin down($breakpoint) {
+  @media (max-width: map.get($breakpoints, $breakpoint)) {
+    @content;
+  }
+}
+
+/// Anel de foco padrão, só para teclado.
+@mixin focus-ring {
+  &:focus-visible {
+    outline: 2px solid transparent; // visível no modo de alto contraste do Windows
+    box-shadow: var(--mo-effect-focus-ring);
+  }
+}
+
+/// Hover e pressionado só quando o elemento está habilitado.
+@mixin hover {
+  &:hover:not(:disabled, [aria-disabled='true']) {
+    @content;
+  }
+}
+
+@mixin active {
+  &:active:not(:disabled, [aria-disabled='true']) {
+    @content;
+  }
+}
+
+@mixin disabled {
+  &:disabled,
+  &[aria-disabled='true'] {
+    @content;
+  }
+}
+
+/// Superfície de vidro: sm, md ou lg.
+@mixin glass($size: md) {
+  -webkit-backdrop-filter: blur(var(--mo-effect-blur-#{$size}));
+  backdrop-filter: blur(var(--mo-effect-blur-#{$size}));
+  box-shadow: var(--mo-effect-glass-#{$size});
+}
+
+@mixin transition($properties...) {
+  transition-property: $properties;
+  transition-duration: var(--mo-duration-150);
+  transition-timing-function: var(--mo-ease-standard);
+}
+
+/// Tira o visual nativo de <button> e <a>.
+@mixin unstyled-control {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,17 @@
+// Tudo: tokens, base e todos os componentes. Vira dist/styles.css.
+@use 'tokens';
+@use 'base';
+@use 'components/button';
+@use 'components/link';
+@use 'components/badge';
+@use 'components/field';
+@use 'components/selection';
+@use 'components/tabs';
+@use 'components/nav';
+@use 'components/accordion';
+@use 'components/feedback';
+@use 'components/surface';
+@use 'components/avatar';
+@use 'components/table';
+@use 'components/overlay';
+@use 'components/ai';

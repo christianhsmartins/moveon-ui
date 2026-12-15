@@ -1,0 +1,387 @@
+@use '../generated/components/card';
+@use '../generated/components/tile';
+@use '../generated/components/stat-card';
+@use '../generated/components/section';
+@use '../generated/components/list-item';
+@use '../abstracts' as *;
+
+// Card. Variantes: glass (padrão), --subtle, --inverse, --accent.
+// --interactive liga hover e foco; selecionado: aria-selected ou aria-pressed.
+.mo-card {
+  --_bg: var(--mo-glass-fill);
+  --_border: var(--mo-glass-stroke);
+  --_fg: var(--mo-text-primary);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--mo-card-gap);
+  min-width: 0;
+  padding: var(--mo-card-p);
+  border: var(--mo-card-border) solid var(--_border);
+  border-radius: var(--mo-card-radius);
+  background: var(--_bg);
+  color: var(--_fg);
+  @include glass(md);
+
+  &--subtle {
+    --_bg: var(--mo-bg-subtle);
+    --_border: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  &--inverse {
+    --_bg: var(--mo-bg-inverse);
+    --_border: transparent;
+    --_fg: var(--mo-text-inverse);
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  &--accent {
+    --_bg: var(--mo-brand-default);
+    --_border: transparent;
+    --_fg: var(--mo-text-on-brand);
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  &--interactive {
+    @include unstyled-control;
+    @include transition(background, border-color, box-shadow);
+    display: flex;
+    padding: var(--mo-card-p);
+    border: var(--mo-card-border) solid var(--_border);
+    background: var(--_bg);
+    color: var(--_fg);
+
+    @include hover {
+      --_bg: var(--mo-brand-subtle);
+      --_border: var(--mo-brand-default);
+    }
+
+    &:focus-visible {
+      outline: var(--mo-card-border-focus) solid var(--mo-border-focus);
+      outline-offset: 2px;
+    }
+
+    &[aria-selected='true'],
+    &[aria-pressed='true'] {
+      --_bg: var(--mo-brand-subtle);
+      --_border: var(--mo-brand-default);
+      --_fg: var(--mo-text-primary);
+    }
+
+    @include disabled {
+      opacity: var(--mo-card-opacity-disabled);
+      cursor: not-allowed;
+    }
+  }
+
+  &--inverse#{&}--interactive {
+    @include hover {
+      --_bg: var(--mo-neutral-hover);
+      --_border: transparent;
+    }
+  }
+
+  &--accent#{&}--interactive {
+    @include hover {
+      --_bg: var(--mo-brand-hover);
+      --_border: transparent;
+    }
+  }
+
+  &__title {
+    @include text-style(h3);
+  }
+
+  &__description {
+    @include text-style(medium);
+    color: var(--mo-text-secondary);
+  }
+
+  &--inverse &__description {
+    color: inherit;
+    opacity: 0.8;
+  }
+
+  // Sobre o roxo da marca o branco já está no limite de AA (4,7:1): sem opacidade.
+  &--accent &__description {
+    color: inherit;
+  }
+}
+
+// Tile: bloco de destaque com número grande. Tons: violet (padrão), --lilac, --inverse, --surface.
+// Pode ser <div>, <a> ou <button>.
+.mo-tile {
+  --_bg: var(--mo-gradient-tile-violet);
+  --_fg: var(--mo-selected-on);
+  --_chip: var(--mo-bg-surface);
+
+  @include unstyled-control;
+  @include transition(box-shadow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--mo-space-16);
+  min-height: var(--mo-tile-h);
+  padding: var(--mo-tile-p);
+  border-radius: var(--mo-tile-radius);
+  background: var(--_bg);
+  color: var(--_fg);
+  cursor: default;
+
+  // No Figma o texto do tile lilás é branco: dá 2,3:1 sobre o fim do gradiente (#b29cff).
+  // Aqui ele é escuro (7,9:1) nos dois temas, porque o fim do gradiente é claro em ambos.
+  &--lilac {
+    --_bg: var(--mo-gradient-tile-lilac);
+    --_fg: var(--mo-color-neutral-900);
+  }
+
+  &--inverse {
+    --_bg: var(--mo-bg-inverse);
+    --_fg: var(--mo-text-inverse);
+  }
+
+  &--surface {
+    --_bg: var(--mo-bg-surface);
+    --_fg: var(--mo-text-primary);
+    --_chip: var(--mo-bg-subtle);
+  }
+
+  &:is(a, button) {
+    cursor: pointer;
+
+    &:hover {
+      box-shadow: var(--mo-effect-glow-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--mo-border-focus);
+      outline-offset: 2px;
+    }
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mo-space-8);
+  }
+
+  &__tag {
+    @include text-style(small-bold);
+    padding: var(--mo-space-4) var(--mo-space-8);
+    border-radius: var(--mo-radius-9999);
+    background: var(--_chip);
+    color: var(--mo-text-primary);
+  }
+
+  &__go {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--mo-tile-go);
+    height: var(--mo-tile-go);
+    border-radius: 50%;
+    background: var(--_chip);
+    color: var(--mo-text-primary);
+
+    > svg {
+      width: var(--mo-size-16);
+      height: var(--mo-size-16);
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--mo-space-4);
+    text-align: center;
+  }
+
+  &__value {
+    @include text-style(display-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__status {
+    @include text-style(small-bold);
+  }
+}
+
+// Stat card: rótulo, número e variação.
+.mo-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mo-stat-card-gap);
+  padding: var(--mo-stat-card-p);
+  border: var(--mo-stat-card-border) solid var(--mo-glass-stroke);
+  border-radius: var(--mo-stat-card-radius);
+  background: var(--mo-glass-fill);
+  @include glass(md);
+
+  &--compact {
+    padding: var(--mo-stat-card-compact-p);
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: var(--mo-stat-card-header-gap);
+    @include text-style(medium);
+    color: var(--mo-text-secondary);
+  }
+
+  &__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--mo-stat-card-icon-w);
+    height: var(--mo-stat-card-icon-w);
+    border: 1px solid var(--mo-glass-stroke);
+    border-radius: 50%;
+    background: var(--mo-glass-fill-strong);
+
+    > svg {
+      width: var(--mo-stat-card-icon-size);
+      height: var(--mo-stat-card-icon-size);
+    }
+  }
+
+  &__value {
+    @include text-style(display-small);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__delta {
+    @include text-style(small-bold);
+    align-self: flex-start;
+    padding: var(--mo-stat-card-delta-py) var(--mo-stat-card-delta-px);
+    border: 1px solid var(--mo-glass-stroke);
+    border-radius: var(--mo-radius-9999);
+    background: var(--mo-glass-fill-strong);
+    color: var(--mo-feedback-success-on-subtle);
+
+    &--down {
+      color: var(--mo-feedback-danger-on-subtle);
+    }
+  }
+}
+
+// Section: bloco de página com cabeçalho. Tipos: surface (padrão), --subtle, --plain.
+.mo-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mo-section-gap);
+  min-width: 0;
+  padding: var(--mo-section-p);
+  border: var(--mo-section-border) solid var(--mo-border-subtle);
+  border-radius: var(--mo-section-radius);
+  background: var(--mo-bg-surface);
+
+  &--subtle {
+    border-color: transparent;
+    background: var(--mo-bg-subtle);
+  }
+
+  &--plain {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--mo-section-header-gap);
+  }
+
+  &__heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mo-section-heading-gap);
+    min-width: 0;
+  }
+
+  &__title {
+    @include text-style(h3);
+  }
+
+  &__description {
+    @include text-style(small);
+    color: var(--mo-text-secondary);
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--mo-section-actions-gap);
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mo-section-content-gap);
+    min-width: 0;
+  }
+}
+
+// Lista: <ul class="mo-list"><li class="mo-list__item">…</li></ul>
+.mo-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: var(--mo-list-item-gap);
+    padding: var(--mo-list-item-py) var(--mo-list-item-px);
+    border-radius: var(--mo-list-item-radius);
+
+    & + & {
+      border-top: var(--mo-list-item-border) solid var(--mo-border-subtle);
+      border-start-start-radius: 0;
+      border-start-end-radius: 0;
+    }
+
+    &:is(a, button),
+    &--interactive {
+      @include transition(background);
+
+      &:hover {
+        background: var(--mo-bg-subtle);
+      }
+    }
+  }
+
+  &__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__title {
+    @include text-style(medium-bold);
+  }
+
+  &__description {
+    @include text-style(small);
+    color: var(--mo-text-secondary);
+  }
+
+  &__trailing {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--mo-list-item-trailing-gap);
+  }
+}

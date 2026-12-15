@@ -1,0 +1,62 @@
+// Efeitos e gradientes compostos a partir dos tokens. No Figma são estilos (não variáveis),
+// por isso ficam escritos à mão aqui.
+@use '../generated/components/effect';
+
+:root {
+  --mo-effect-shadow-2: 0 var(--mo-shadow-2-y) var(--mo-shadow-2-blur) var(--mo-shadow-2-spread) var(--mo-shadow-color);
+  --mo-effect-shadow-4: 0 var(--mo-shadow-4-y) var(--mo-shadow-4-blur) var(--mo-shadow-4-spread) var(--mo-shadow-color);
+  --mo-effect-shadow-8: 0 var(--mo-shadow-8-y) var(--mo-shadow-8-blur) var(--mo-shadow-8-spread) var(--mo-shadow-color);
+  --mo-effect-shadow-16: 0 var(--mo-shadow-16-y) var(--mo-shadow-16-blur) var(--mo-shadow-16-spread)
+    var(--mo-shadow-color);
+  --mo-effect-shadow-32: 0 var(--mo-shadow-32-y) var(--mo-shadow-32-blur) var(--mo-shadow-32-spread)
+    var(--mo-shadow-color);
+  --mo-effect-shadow-48: 0 var(--mo-shadow-48-y) var(--mo-shadow-48-blur) var(--mo-shadow-48-spread)
+    var(--mo-shadow-color);
+  --mo-effect-elevation-raised: var(--mo-effect-shadow-8);
+  --mo-effect-elevation-floating: var(--mo-effect-shadow-16);
+  --mo-effect-elevation-overlay: var(--mo-effect-shadow-32);
+
+  --mo-effect-focus-ring: 0 0 0 var(--mo-effect-focus-ring-gap) var(--mo-bg-surface),
+    0 0 0 var(--mo-effect-focus-ring-outer) var(--mo-border-focus);
+
+  --mo-effect-highlight: inset 0 1px 0 0 var(--mo-glass-highlight);
+  --mo-effect-glass-sm: var(--mo-effect-highlight);
+  --mo-effect-glass-md: var(--mo-effect-highlight),
+    0 var(--mo-shadow-16-y) var(--mo-shadow-16-blur) var(--mo-shadow-16-spread) var(--mo-glass-shadow);
+  --mo-effect-glass-lg: var(--mo-effect-highlight),
+    0 var(--mo-shadow-32-y) var(--mo-shadow-32-blur) var(--mo-shadow-32-spread) var(--mo-glass-shadow);
+  --mo-effect-glow-primary: 0 8px 32px 0 var(--mo-glow-primary), var(--mo-effect-highlight);
+
+  // Gradiente de IA: use só em conteúdo e ações da IA.
+  --mo-gradient-ai: linear-gradient(
+    90deg,
+    var(--mo-ai-gradient-from),
+    var(--mo-ai-gradient-mid) 50%,
+    var(--mo-ai-gradient-to)
+  );
+  --mo-gradient-ai-hover: linear-gradient(90deg, var(--mo-ai-gradient-mid), var(--mo-ai-gradient-to));
+
+  // Gradiente de seleção. O início (#3b36c9) está cru no Figma, sem variável.
+  --mo-gradient-selected-from: #3b36c9;
+  --mo-gradient-selected: linear-gradient(90deg, var(--mo-gradient-selected-from), var(--mo-selected-default));
+
+  // Gradientes dos tiles (no Figma estão direto no componente, a 150 graus).
+  --mo-gradient-tile-violet: linear-gradient(150deg, var(--mo-selected-to), var(--mo-brand-pressed));
+  --mo-gradient-tile-lilac: linear-gradient(150deg, var(--mo-brand-subtle-hover), var(--mo-selected-to));
+}
+
+// Fundos de página em gradiente (estilos Gradient/canvas-light e canvas-dark, com cores cruas no Figma).
+:root,
+[data-theme='light'] {
+  --mo-gradient-canvas: linear-gradient(180deg, #eeeeff, #c9beff 60%, #8b6bff);
+}
+
+[data-theme='dark'] {
+  --mo-gradient-canvas: linear-gradient(180deg, #05071a, #0d1029 55%, #3a2089);
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme='auto'] {
+    --mo-gradient-canvas: linear-gradient(180deg, #05071a, #0d1029 55%, #3a2089);
+  }
+}

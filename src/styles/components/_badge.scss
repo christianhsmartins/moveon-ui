@@ -1,0 +1,117 @@
+@use '../generated/components/badge';
+@use '../generated/components/chip';
+@use '../abstracts' as *;
+
+// Badge (tag de status). Tons: neutral, brand, success, warning, danger, info, ai. --solid inverte.
+.mo-badge {
+  --_bg: var(--mo-neutral-subtle);
+  --_fg: var(--mo-text-primary);
+  --_solid-bg: var(--mo-neutral-default);
+  --_solid-fg: var(--mo-text-inverse);
+
+  @include text-style(small-bold);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mo-badge-gap);
+  padding: var(--mo-badge-py) var(--mo-badge-px);
+  border: var(--mo-badge-border) solid var(--mo-glass-stroke);
+  border-radius: var(--mo-badge-radius);
+  background: var(--_bg);
+  color: var(--_fg);
+  white-space: nowrap;
+
+  &--brand {
+    --_bg: var(--mo-brand-subtle);
+    --_fg: var(--mo-brand-on-subtle);
+    --_solid-bg: var(--mo-brand-default);
+    --_solid-fg: var(--mo-text-on-brand);
+  }
+
+  &--ai {
+    --_bg: var(--mo-ai-subtle);
+    --_fg: var(--mo-ai-on-subtle);
+    --_solid-bg: var(--mo-ai-default);
+    --_solid-fg: var(--mo-text-on-ai);
+  }
+
+  @each $tone in success, warning, danger, info {
+    &--#{$tone} {
+      --_bg: var(--mo-feedback-#{$tone}-subtle);
+      --_fg: var(--mo-feedback-#{$tone}-on-subtle);
+      --_solid-bg: var(--mo-feedback-#{$tone}-default);
+    }
+  }
+
+  // Amarelo sólido pede texto escuro para passar em AA.
+  &--warning {
+    --_solid-fg: var(--mo-color-neutral-900);
+  }
+
+  &--solid {
+    border-color: transparent;
+    background: var(--_solid-bg);
+    color: var(--_solid-fg);
+  }
+
+  &--sm {
+    padding-block: var(--mo-badge-sm-py);
+  }
+
+  &__dot {
+    flex: none;
+    width: var(--mo-badge-dot);
+    height: var(--mo-badge-dot);
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  &--sm &__dot {
+    width: var(--mo-badge-sm-dot);
+    height: var(--mo-badge-sm-dot);
+  }
+
+  > svg {
+    width: var(--mo-badge-md-icon);
+    height: var(--mo-badge-md-icon);
+  }
+}
+
+// Chip (filtro que liga e desliga). Estado ligado: aria-pressed="true".
+.mo-chip {
+  @include unstyled-control;
+  @include text-style(medium-bold);
+  @include transition(background-color, border-color, box-shadow);
+  @include focus-ring;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mo-chip-gap);
+  height: var(--mo-chip-h);
+  padding: 0 var(--mo-chip-px);
+  border: var(--mo-chip-border) solid var(--mo-border-control);
+  border-radius: var(--mo-chip-radius);
+  background: var(--mo-bg-surface);
+  color: var(--mo-text-primary);
+  white-space: nowrap;
+
+  @include hover {
+    border-color: var(--mo-border-hover);
+    background: var(--mo-bg-muted);
+  }
+
+  &[aria-pressed='true'],
+  &[aria-checked='true'] {
+    border-color: var(--mo-border-focus);
+    background: var(--mo-brand-subtle);
+    color: var(--mo-brand-on-subtle);
+  }
+
+  @include disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  > svg {
+    width: var(--mo-chip-icon);
+    height: var(--mo-chip-icon);
+  }
+}

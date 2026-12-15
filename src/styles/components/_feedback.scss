@@ -1,0 +1,312 @@
+@use '../generated/components/alert';
+@use '../generated/components/toast';
+@use '../generated/components/progress';
+@use '../generated/components/spinner';
+@use '../generated/components/skeleton';
+@use '../generated/components/tooltip';
+@use '../generated/components/empty-state';
+@use '../abstracts' as *;
+
+// Alert. Tons: info (padrão), success, warning, danger, ai. --banner ocupa a largura toda.
+.mo-alert {
+  --_bg: var(--mo-feedback-info-subtle);
+  --_border: var(--mo-feedback-info-default);
+  --_fg: var(--mo-feedback-info-on-subtle);
+  --_icon: var(--mo-feedback-info-default);
+
+  display: flex;
+  align-items: flex-start;
+  gap: var(--mo-alert-gap);
+  padding: var(--mo-alert-p);
+  border: var(--mo-alert-border) solid var(--_border);
+  border-radius: var(--mo-alert-radius);
+  background: var(--_bg);
+  color: var(--_fg);
+  @include text-style(medium);
+
+  @each $tone in success, warning, danger {
+    &--#{$tone} {
+      --_bg: var(--mo-feedback-#{$tone}-subtle);
+      --_border: var(--mo-feedback-#{$tone}-default);
+      --_fg: var(--mo-feedback-#{$tone}-on-subtle);
+      --_icon: var(--mo-feedback-#{$tone}-default);
+    }
+  }
+
+  &--ai {
+    --_bg: var(--mo-ai-subtle);
+    --_border: var(--mo-ai-default);
+    --_fg: var(--mo-ai-on-subtle);
+    --_icon: var(--mo-ai-on-subtle);
+  }
+
+  &--banner {
+    border-width: 0 0 var(--mo-alert-border);
+    border-radius: 0;
+  }
+
+  > svg {
+    flex: none;
+    width: var(--mo-alert-icon);
+    height: var(--mo-alert-icon);
+    margin-top: 2px;
+    color: var(--_icon);
+  }
+
+  &__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--mo-alert-content-gap);
+    min-width: 0;
+  }
+
+  &__title {
+    @include text-style(medium-bold);
+  }
+
+  &__close {
+    @include unstyled-control;
+    @include focus-ring;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--mo-size-24);
+    height: var(--mo-size-24);
+    border-radius: var(--mo-radius-4);
+    color: var(--mo-text-secondary);
+  }
+}
+
+// Toast: aviso flutuante. Empilhe dentro de .mo-toast-region (role="region", aria-live).
+.mo-toast-region {
+  position: fixed;
+  right: var(--mo-space-24);
+  bottom: var(--mo-space-24);
+  z-index: var(--mo-z-1080);
+  display: flex;
+  flex-direction: column;
+  gap: var(--mo-space-8);
+  width: min(var(--mo-toast-w), calc(100vw - var(--mo-space-32)));
+}
+
+.mo-toast {
+  @extend .mo-alert;
+  --_bg: var(--mo-neutral-subtle);
+  --_border: var(--mo-border-default);
+  --_fg: var(--mo-text-primary);
+  --_icon: var(--mo-text-secondary);
+  position: relative;
+  gap: var(--mo-toast-gap);
+  padding: var(--mo-toast-py) var(--mo-toast-px);
+  box-shadow: var(--mo-effect-elevation-floating);
+  overflow: hidden;
+
+  @each $tone in info, success, warning, danger {
+    &--#{$tone} {
+      --_bg: var(--mo-feedback-#{$tone}-subtle);
+      --_border: var(--mo-feedback-#{$tone}-default);
+      --_fg: var(--mo-feedback-#{$tone}-on-subtle);
+      --_icon: var(--mo-feedback-#{$tone}-default);
+    }
+  }
+}
+
+// <progress class="mo-progress" value="60" max="100"> nativo.
+.mo-progress {
+  --_fill: var(--mo-gradient-selected);
+
+  display: block;
+  width: 100%;
+  height: var(--mo-progress-h);
+  border: var(--mo-progress-border) solid var(--mo-glass-stroke);
+  border-radius: var(--mo-progress-radius);
+  background: var(--mo-bg-muted);
+  overflow: hidden;
+  appearance: none;
+
+  &::-webkit-progress-bar {
+    background: transparent;
+  }
+
+  &::-webkit-progress-value {
+    border-radius: var(--mo-progress-radius);
+    background: var(--_fill);
+  }
+
+  &::-moz-progress-bar {
+    border-radius: var(--mo-progress-radius);
+    background: var(--_fill);
+  }
+
+  &--accent {
+    --_fill: var(--mo-brand-default);
+  }
+
+  &--sm {
+    height: var(--mo-progress-sm-h);
+  }
+
+  &--lg {
+    height: var(--mo-progress-lg-h);
+  }
+}
+
+.mo-spinner {
+  --_size: var(--mo-spinner-size-md);
+  --_track: var(--mo-brand-subtle);
+  --_indicator: var(--mo-brand-default);
+
+  display: inline-block;
+  flex: none;
+  width: var(--_size);
+  height: var(--_size);
+  border: 2px solid var(--_track);
+  border-top-color: var(--_indicator);
+  border-radius: 50%;
+  animation: mo-spin 0.8s linear infinite;
+
+  &--sm {
+    --_size: var(--mo-spinner-size-sm);
+  }
+
+  &--lg {
+    --_size: var(--mo-spinner-size-lg);
+  }
+
+  &--neutral {
+    --_track: var(--mo-bg-muted);
+    --_indicator: var(--mo-text-secondary);
+  }
+
+  &--current {
+    --_track: color-mix(in srgb, currentColor 25%, transparent);
+    --_indicator: currentColor;
+  }
+}
+
+@keyframes mo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.mo-skeleton {
+  display: block;
+  height: var(--mo-skeleton-h-text);
+  border-radius: var(--mo-skeleton-radius-text);
+  background: var(--mo-bg-muted);
+  animation: mo-pulse 1.4s ease-in-out infinite;
+
+  &--title {
+    height: var(--mo-skeleton-h-title);
+    border-radius: var(--mo-skeleton-radius-block);
+  }
+
+  &--circle {
+    width: var(--mo-skeleton-h-circle);
+    height: var(--mo-skeleton-h-circle);
+    border-radius: 50%;
+  }
+
+  &--block {
+    height: var(--mo-skeleton-h-block);
+    border-radius: var(--mo-skeleton-radius-block);
+  }
+}
+
+@keyframes mo-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+// Tooltip em CSS puro: aparece no hover e no foco do gatilho.
+// <span class="mo-tooltip"><button aria-describedby="t1">…</button><span role="tooltip" id="t1" class="mo-tooltip__body">…</span></span>
+.mo-tooltip {
+  position: relative;
+  display: inline-flex;
+
+  &__body {
+    @include text-style(small);
+    position: absolute;
+    bottom: calc(100% + var(--mo-space-8));
+    left: 50%;
+    z-index: var(--mo-z-1070);
+    width: max-content;
+    max-width: 16rem;
+    padding: var(--mo-tooltip-py) var(--mo-tooltip-px);
+    border: var(--mo-tooltip-border) solid var(--mo-glass-stroke);
+    border-radius: var(--mo-tooltip-radius);
+    background: var(--mo-glass-fill-strong);
+    box-shadow: var(--mo-effect-glass-lg);
+    color: var(--mo-text-primary);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(-50%, 4px);
+    transition: opacity var(--mo-duration-150) var(--mo-ease-standard),
+      transform var(--mo-duration-150) var(--mo-ease-standard), visibility 0s var(--mo-duration-150);
+  }
+
+  &--bottom &__body {
+    top: calc(100% + var(--mo-space-8));
+    bottom: auto;
+  }
+
+  &:hover:not([data-dismissed]) > &__body,
+  &:focus-within:not([data-dismissed]) > &__body {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+    transition-delay: 0s;
+  }
+}
+
+.mo-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--mo-empty-state-gap-md);
+  max-width: var(--mo-empty-state-w-md);
+  margin-inline: auto;
+  padding: var(--mo-empty-state-py-md) var(--mo-empty-state-px);
+  text-align: center;
+
+  &__media {
+    display: grid;
+    place-items: center;
+    width: var(--mo-empty-state-media-size-md);
+    height: var(--mo-empty-state-media-size-md);
+    border-radius: 50%;
+    background: var(--mo-bg-subtle);
+    color: var(--mo-text-secondary);
+
+    > svg {
+      width: var(--mo-empty-state-icon-md);
+      height: var(--mo-empty-state-icon-md);
+    }
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mo-empty-state-text-gap);
+  }
+
+  &__title {
+    @include text-style(h3);
+  }
+
+  &__description {
+    @include text-style(medium);
+    color: var(--mo-text-secondary);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--mo-empty-state-actions-gap);
+  }
+}

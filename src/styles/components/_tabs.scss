@@ -1,0 +1,159 @@
+@use '../generated/components/tabs';
+@use '../generated/components/tab-item';
+@use '../generated/components/segmented-item';
+@use '../generated/components/segmented-control';
+@use '../abstracts' as *;
+
+// Tabs. Tipos: pill (padrão), --underline, --block. Direção: --vertical.
+// Aba ativa: aria-selected="true" (o hook useTabs cuida disso e do teclado).
+.mo-tabs {
+  display: inline-flex;
+  gap: var(--mo-tabs-gap);
+  width: fit-content;
+  max-width: 100%;
+  padding: var(--mo-tabs-p);
+  border: var(--mo-tabs-border) solid var(--mo-glass-stroke);
+  border-radius: var(--mo-tabs-radius);
+  background: var(--mo-glass-fill);
+  overflow-x: auto;
+  @include glass(sm);
+
+  &--vertical {
+    flex-direction: column;
+    border-radius: var(--mo-radius-24);
+  }
+
+  &--underline {
+    display: flex;
+    gap: 0;
+    width: auto;
+    padding: 0;
+    border-width: 0 0 var(--mo-tabs-border);
+    border-color: var(--mo-border-subtle);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  &--block {
+    border-radius: var(--mo-tabs-radius-block);
+    background: var(--mo-bg-subtle);
+  }
+
+  &__tab {
+    @include unstyled-control;
+    @include text-style(medium-bold);
+    @include transition(background, color, box-shadow);
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: var(--mo-tab-item-gap);
+    height: var(--mo-tab-item-h);
+    padding: 0 var(--mo-tab-item-px);
+    border-radius: var(--mo-tab-item-radius-pill);
+    color: var(--mo-text-secondary);
+    white-space: nowrap;
+
+    @include hover {
+      background: var(--mo-bg-muted);
+    }
+
+    &:focus-visible {
+      outline: var(--mo-tab-item-indicator) solid var(--mo-border-focus);
+      outline-offset: calc(var(--mo-tab-item-indicator) * -1);
+    }
+
+    &[aria-selected='true'] {
+      background: var(--mo-gradient-selected);
+      box-shadow: var(--mo-effect-glow-primary);
+      color: var(--mo-selected-on);
+    }
+
+    @include disabled {
+      opacity: var(--mo-tab-item-opacity-disabled);
+      cursor: not-allowed;
+    }
+  }
+
+  &--vertical &__tab {
+    justify-content: flex-start;
+  }
+
+  &--underline &__tab {
+    border-radius: 0;
+    box-shadow: inset 0 calc(var(--mo-tab-item-indicator) * -1) 0 transparent;
+
+    @include hover {
+      background: none;
+      box-shadow: inset 0 calc(var(--mo-tab-item-indicator) * -1) 0 var(--mo-border-default);
+      color: var(--mo-text-primary);
+    }
+
+    &[aria-selected='true'] {
+      background: none;
+      box-shadow: inset 0 calc(var(--mo-tab-item-indicator) * -1) 0 var(--mo-brand-default);
+      color: var(--mo-text-brand);
+    }
+  }
+
+  &--block &__tab {
+    border-radius: var(--mo-tab-item-radius-block);
+
+    &[aria-selected='true'] {
+      background: var(--mo-bg-surface);
+      box-shadow: var(--mo-effect-shadow-2);
+      color: var(--mo-text-primary);
+    }
+  }
+
+  &__panel {
+    &:focus-visible {
+      outline: 2px solid var(--mo-border-focus);
+      outline-offset: 2px;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+}
+
+// Controle segmentado: grupo de botões com aria-pressed ou radios.
+.mo-segmented {
+  display: inline-flex;
+  gap: var(--mo-segmented-control-gap);
+  padding: var(--mo-segmented-control-p);
+  border-radius: var(--mo-segmented-control-radius);
+  background: var(--mo-bg-subtle);
+
+  &__item {
+    @include unstyled-control;
+    @include text-style(medium-bold);
+    @include transition(background, color, box-shadow);
+    @include focus-ring;
+    display: inline-flex;
+    align-items: center;
+    height: var(--mo-segmented-item-h);
+    padding: 0 var(--mo-segmented-item-px);
+    border-radius: var(--mo-segmented-item-radius);
+    color: var(--mo-text-secondary);
+
+    @include hover {
+      background: var(--mo-bg-muted);
+    }
+
+    &[aria-pressed='true'],
+    &[aria-checked='true'] {
+      background: var(--mo-bg-surface);
+      box-shadow: var(--mo-effect-shadow-2);
+      color: var(--mo-text-primary);
+    }
+
+    @include disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}

@@ -1,0 +1,67 @@
+@use '../generated/components/accordion-item';
+@use '../abstracts' as *;
+
+// Acordeão sobre <details>/<summary>: abre e fecha sem JavaScript.
+// Para abrir um por vez, dê o mesmo atributo name a todos os <details>.
+.mo-accordion {
+  display: flex;
+  flex-direction: column;
+
+  &__item {
+    border-bottom: var(--mo-accordion-item-border) solid var(--mo-border-subtle);
+  }
+
+  &__header {
+    @include text-style(medium-bold);
+    @include transition(background);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mo-accordion-item-header-gap);
+    padding: var(--mo-accordion-item-header-py) var(--mo-accordion-item-header-px);
+    border-radius: var(--mo-accordion-item-header-radius);
+    color: var(--mo-text-primary);
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:hover {
+      background: var(--mo-bg-subtle);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--mo-border-focus);
+      outline-offset: -2px;
+    }
+
+    &::after {
+      @include transition(transform);
+      content: '';
+      flex: none;
+      width: 0.5em;
+      height: 0.5em;
+      margin-inline-end: 0.25em;
+      border: solid currentColor;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg) translate(-25%, -25%);
+    }
+  }
+
+  &__item[open] > &__header::after {
+    transform: rotate(-135deg) translate(-25%, -25%);
+  }
+
+  &__content {
+    @include text-style(medium);
+    padding: 0 var(--mo-accordion-item-content-px) var(--mo-accordion-item-content-py);
+    color: var(--mo-text-secondary);
+  }
+
+  &__item[aria-disabled='true'] {
+    opacity: var(--mo-accordion-item-opacity-disabled);
+    pointer-events: none;
+  }
+}

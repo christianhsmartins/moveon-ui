@@ -1,0 +1,54 @@
+@use '../generated/components/avatar';
+@use '../abstracts' as *;
+
+.mo-avatar {
+  --_size: var(--mo-avatar-md-w);
+
+  @include text-style(medium-bold);
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--_size);
+  height: var(--_size);
+  border: var(--mo-avatar-border) solid var(--mo-glass-highlight);
+  border-radius: var(--mo-avatar-radius);
+  background: var(--mo-gradient-selected);
+  color: var(--mo-selected-on);
+  text-transform: uppercase;
+  user-select: none;
+
+  > img {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+  }
+
+  @each $size in xs, sm, lg, xl {
+    &--#{$size} {
+      --_size: var(--mo-avatar-#{$size}-w);
+    }
+  }
+
+  &--xs,
+  &--sm {
+    @include text-style(small-bold);
+  }
+
+  &--lg,
+  &--xl {
+    @include text-style(h2);
+  }
+
+  &__status {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: var(--mo-avatar-status);
+    height: var(--mo-avatar-status);
+    border: 2px solid var(--mo-bg-surface);
+    border-radius: 50%;
+    background: var(--mo-feedback-success-default);
+  }
+}
