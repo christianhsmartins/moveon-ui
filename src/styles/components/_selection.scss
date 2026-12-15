@@ -1,0 +1,187 @@
+@use '../generated/components/checkbox';
+@use '../generated/components/radio';
+@use '../generated/components/switch';
+@use '../generated/components/switch-field';
+@use '../abstracts' as *;
+
+// Checkbox, radio e switch usam o <input> nativo: o estado vem de :checked, sem JavaScript.
+// <label class="mo-checkbox"><input type="checkbox" /> Texto</label>
+.mo-checkbox,
+.mo-radio {
+  @include text-style(medium);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mo-checkbox-gap);
+  color: var(--mo-text-primary);
+  cursor: pointer;
+
+  &:has(input:disabled) {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  > input {
+    @include transition(background-color, border-color, box-shadow);
+    flex: none;
+    display: inline-grid;
+    place-content: center;
+    width: var(--mo-checkbox-box-w);
+    height: var(--mo-checkbox-box-w);
+    margin: 0;
+    border: var(--mo-checkbox-box-border) solid var(--mo-border-control);
+    background: var(--mo-bg-surface);
+    appearance: none;
+    cursor: inherit;
+
+    &:hover:not(:disabled) {
+      border-color: var(--mo-border-hover);
+    }
+
+    &:focus-visible {
+      border-color: var(--mo-border-focus);
+      outline: none;
+      box-shadow: var(--mo-effect-focus-ring);
+    }
+
+    &[aria-invalid='true'] {
+      border-color: var(--mo-feedback-danger-default);
+    }
+
+    &:checked,
+    &:indeterminate {
+      border-color: var(--mo-brand-default);
+      background-color: var(--mo-brand-default);
+
+      &:hover:not(:disabled) {
+        border-color: var(--mo-brand-hover);
+        background-color: var(--mo-brand-hover);
+      }
+
+      &[aria-invalid='true'] {
+        border-color: var(--mo-feedback-danger-default);
+        background-color: var(--mo-feedback-danger-default);
+      }
+    }
+  }
+}
+
+.mo-checkbox > input {
+  border-radius: var(--mo-checkbox-box-radius);
+
+  &::before {
+    content: '';
+    width: 0.625em;
+    height: 0.35em;
+    margin-top: -0.15em;
+    border: solid var(--mo-text-on-brand);
+    border-width: 0 0 2px 2px;
+    font-size: var(--mo-checkbox-box-icon);
+    transform: rotate(-45deg) scale(0);
+  }
+
+  &:checked::before {
+    transform: rotate(-45deg) scale(1);
+  }
+
+  &:indeterminate::before {
+    height: 0;
+    margin-top: 0;
+    border-width: 0 0 2px;
+    transform: none;
+  }
+}
+
+.mo-radio > input {
+  width: var(--mo-radio-control-w);
+  height: var(--mo-radio-control-w);
+  border-width: var(--mo-radio-control-border);
+  border-radius: 50%;
+
+  &::before {
+    content: '';
+    width: var(--mo-radio-control-dot);
+    height: var(--mo-radio-control-dot);
+    border-radius: 50%;
+    background: var(--mo-text-on-brand);
+    transform: scale(0);
+  }
+
+  &:checked::before {
+    transform: scale(1);
+  }
+}
+
+// <label class="mo-switch"><input type="checkbox" role="switch" /> Texto</label>
+.mo-switch {
+  --_w: var(--mo-switch-md-w);
+  --_h: var(--mo-switch-md-h);
+  --_knob: var(--mo-switch-md-knob);
+
+  @include text-style(medium);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mo-switch-field-gap);
+  color: var(--mo-text-primary);
+  cursor: pointer;
+
+  &:has(input:disabled) {
+    opacity: var(--mo-switch-opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  &--sm {
+    --_w: var(--mo-switch-sm-w);
+    --_h: var(--mo-switch-sm-h);
+    --_knob: var(--mo-switch-sm-knob);
+  }
+
+  > input {
+    @include transition(background, border-color, box-shadow);
+    flex: none;
+    position: relative;
+    width: var(--_w);
+    height: var(--_h);
+    margin: 0;
+    border: var(--mo-switch-border) solid var(--mo-border-control);
+    border-radius: var(--mo-switch-radius);
+    background: var(--mo-bg-muted);
+    box-shadow: var(--mo-effect-glass-sm);
+    appearance: none;
+    cursor: inherit;
+
+    &::before {
+      @include transition(transform);
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: var(--mo-switch-px);
+      width: var(--_knob);
+      height: var(--_knob);
+      border-radius: 50%;
+      background: var(--mo-selected-on);
+      box-shadow: var(--mo-effect-shadow-2);
+      transform: translateY(-50%);
+    }
+
+    &:hover:not(:disabled) {
+      border-color: var(--mo-border-hover);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--mo-effect-focus-ring);
+    }
+
+    &:checked {
+      border-color: transparent;
+      background: var(--mo-gradient-selected);
+
+      &::before {
+        transform: translate(
+          calc(var(--_w) - var(--_knob) - var(--mo-switch-px) * 2 - var(--mo-switch-border) * 2),
+          -50%
+        );
+      }
+    }
+  }
+}

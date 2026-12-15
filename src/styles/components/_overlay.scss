@@ -1,0 +1,188 @@
+@use '../generated/components/dialog';
+@use '../generated/components/dropdown';
+@use '../generated/components/dropdown-menu';
+@use '../generated/components/dropdown-item';
+@use '../abstracts' as *;
+
+// Dialog sobre <dialog> nativo: showModal() já prende o foco, fecha no Esc e cria o fundo.
+.mo-dialog {
+  width: min(var(--mo-dialog-w-md), calc(100vw - var(--mo-space-32)));
+  max-height: calc(100dvh - var(--mo-space-32));
+  padding: 0;
+  border: var(--mo-dialog-border) solid var(--mo-border-subtle);
+  border-radius: var(--mo-dialog-radius);
+  background: var(--mo-bg-surface);
+  box-shadow: var(--mo-effect-elevation-overlay);
+  color: var(--mo-text-primary);
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    animation: mo-dialog-in var(--mo-duration-200) var(--mo-ease-out);
+  }
+
+  &::backdrop {
+    background: var(--mo-bg-scrim);
+    -webkit-backdrop-filter: blur(var(--mo-blur-4));
+    backdrop-filter: blur(var(--mo-blur-4));
+  }
+
+  &--sm {
+    width: min(var(--mo-dialog-w-sm), calc(100vw - var(--mo-space-32)));
+  }
+
+  &--lg {
+    width: min(var(--mo-dialog-w-lg), calc(100vw - var(--mo-space-32)));
+  }
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--mo-dialog-header-gap);
+    padding: var(--mo-dialog-header-py) var(--mo-dialog-header-px);
+  }
+
+  &__heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mo-dialog-heading-gap);
+    min-width: 0;
+  }
+
+  &__title {
+    @include text-style(h2);
+  }
+
+  &__description {
+    @include text-style(medium);
+    color: var(--mo-text-secondary);
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mo-dialog-main-gap);
+    padding: 0 var(--mo-dialog-main-px);
+    overflow-y: auto;
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--mo-dialog-footer-gap);
+    padding: var(--mo-dialog-footer-py) var(--mo-dialog-footer-px);
+  }
+}
+
+@keyframes mo-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+// Menu suspenso. O gatilho é um botão com aria-expanded; o hook useMenu cuida de abrir, fechar e setas.
+.mo-menu {
+  position: relative;
+  display: inline-flex;
+
+  &__trigger {
+    @include unstyled-control;
+    @include text-style(medium);
+    @include transition(border-color, box-shadow);
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mo-dropdown-gap);
+    min-width: 10rem;
+    height: var(--mo-dropdown-h);
+    padding: 0 var(--mo-dropdown-px);
+    border: var(--mo-dropdown-border) solid var(--mo-border-control);
+    border-radius: var(--mo-dropdown-radius);
+    background: var(--mo-bg-surface);
+    color: var(--mo-text-primary);
+
+    @include hover {
+      border-color: var(--mo-border-hover);
+    }
+
+    &:focus-visible,
+    &[aria-expanded='true'] {
+      border-color: var(--mo-border-focus);
+      outline: none;
+      box-shadow: 0 0 0 var(--mo-shadow-ring-3) var(--mo-color-alpha-primary-25);
+    }
+
+    @include disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  &__list {
+    position: absolute;
+    top: calc(100% + var(--mo-space-4));
+    left: 0;
+    z-index: var(--mo-z-1000);
+    display: flex;
+    flex-direction: column;
+    min-width: 100%;
+    width: max-content;
+    max-width: var(--mo-dropdown-menu-w);
+    margin: 0;
+    padding: var(--mo-dropdown-menu-py) var(--mo-dropdown-menu-px);
+    border: var(--mo-dropdown-menu-border) solid var(--mo-border-subtle);
+    border-radius: var(--mo-dropdown-menu-radius);
+    background: var(--mo-bg-surface);
+    box-shadow: var(--mo-effect-elevation-floating);
+    list-style: none;
+
+    &[hidden] {
+      display: none;
+    }
+
+    &--end {
+      right: 0;
+      left: auto;
+    }
+  }
+
+  &__item {
+    @include unstyled-control;
+    @include text-style(medium);
+    display: flex;
+    align-items: center;
+    gap: var(--mo-dropdown-item-gap);
+    width: 100%;
+    padding: var(--mo-dropdown-item-py) var(--mo-dropdown-item-px);
+    border-radius: var(--mo-dropdown-item-radius);
+    color: var(--mo-text-primary);
+
+    @include hover {
+      background: var(--mo-bg-subtle);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--mo-border-focus);
+      outline-offset: -2px;
+    }
+
+    &[aria-checked='true'],
+    &[aria-selected='true'] {
+      background: var(--mo-brand-subtle);
+    }
+
+    @include disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    > svg {
+      flex: none;
+      width: var(--mo-dropdown-item-icon);
+      height: var(--mo-dropdown-item-icon);
+    }
+  }
+}

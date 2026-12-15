@@ -1,0 +1,112 @@
+@use '../generated/components/table';
+@use '../generated/components/table-cell';
+@use '../generated/components/table-header-cell';
+@use '../generated/components/table-toolbar';
+@use '../generated/components/table-footer';
+@use '../abstracts' as *;
+
+// Tabela sobre <table> nativo. Densidade: --compact, --comfortable.
+// Em telas estreitas o invólucro .mo-table-container rola na horizontal.
+.mo-table-container {
+  border: var(--mo-table-border) solid var(--mo-border-subtle);
+  border-radius: var(--mo-table-radius);
+  background: var(--mo-bg-surface);
+  overflow: hidden;
+
+  &__scroll {
+    overflow-x: auto;
+
+    &:focus-visible {
+      outline: 2px solid var(--mo-border-focus);
+      outline-offset: -2px;
+    }
+  }
+
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mo-table-toolbar-gap);
+    padding: var(--mo-table-toolbar-py) var(--mo-table-toolbar-px);
+    border-bottom: var(--mo-table-border) solid var(--mo-border-subtle);
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mo-space-16);
+    padding: var(--mo-table-footer-py) var(--mo-table-footer-px);
+    @include text-style(small);
+    color: var(--mo-text-secondary);
+  }
+}
+
+.mo-table {
+  --_py: var(--mo-table-cell-py-default);
+
+  width: 100%;
+  border-collapse: collapse;
+  @include text-style(medium);
+  text-align: start;
+
+  &--compact {
+    --_py: var(--mo-table-cell-py-compact);
+  }
+
+  &--comfortable {
+    --_py: var(--mo-table-cell-py-comfortable);
+  }
+
+  th,
+  td {
+    padding: var(--_py) var(--mo-table-cell-px);
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  thead th {
+    @include text-style(small-bold);
+    padding-block: var(--mo-table-header-cell-py);
+    background: var(--mo-brand-subtle);
+    color: var(--mo-brand-on-subtle);
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    @include transition(background);
+    border-top: var(--mo-table-border) solid var(--mo-border-subtle);
+
+    &:hover {
+      background: var(--mo-bg-subtle);
+    }
+
+    &[aria-selected='true'] {
+      background: var(--mo-brand-subtle);
+    }
+  }
+
+  &__num {
+    text-align: end !important;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__sort {
+    @include unstyled-control;
+    @include focus-ring;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mo-table-header-cell-gap);
+    border-radius: var(--mo-radius-4);
+    font: inherit;
+    color: inherit;
+  }
+
+  &__cell-content {
+    display: flex;
+    align-items: center;
+    gap: var(--mo-table-cell-gap);
+  }
+}

@@ -1,0 +1,183 @@
+@use '../generated/components/ai-prompt';
+@use '../generated/components/chat';
+@use '../generated/components/chat-message';
+@use '../abstracts' as *;
+
+// Campo de prompt da IA. Estados: foco (automático), aria-busy="true" (gerando), aria-invalid, aria-disabled.
+.mo-ai-prompt {
+  --_border: var(--mo-glow-primary);
+
+  @include transition(border-color, box-shadow, background);
+  display: flex;
+  flex-direction: column;
+  gap: var(--mo-ai-prompt-gap);
+  padding: var(--mo-ai-prompt-p);
+  border: var(--mo-ai-prompt-border) solid var(--_border);
+  border-radius: var(--mo-ai-prompt-radius);
+  background: var(--mo-glass-fill);
+  @include glass(lg);
+
+  &:hover {
+    --_border: var(--mo-border-hover);
+  }
+
+  &:focus-within {
+    --_border: var(--mo-border-focus);
+    box-shadow: 0 0 0 var(--mo-shadow-ring-3) var(--mo-color-alpha-primary-25);
+  }
+
+  &[aria-busy='true'] {
+    --_border: var(--mo-glow-primary);
+    background: var(--mo-ai-subtle);
+  }
+
+  &[aria-invalid='true'],
+  &:has([aria-invalid='true']) {
+    --_border: var(--mo-feedback-danger-default);
+  }
+
+  &[aria-disabled='true'] {
+    opacity: var(--mo-ai-prompt-opacity-disabled);
+    pointer-events: none;
+  }
+
+  &__input {
+    @include text-style(large);
+    width: 100%;
+    min-height: var(--mo-lh-24);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--mo-text-primary);
+    resize: none;
+    field-sizing: content;
+
+    &::placeholder {
+      color: var(--mo-text-muted);
+      opacity: 1;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--mo-ai-prompt-action-gap);
+  }
+
+  &__action {
+    @include unstyled-control;
+    @include focus-ring;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--mo-ai-prompt-action-w);
+    height: var(--mo-ai-prompt-action-w);
+    border: 1px solid var(--mo-glass-stroke);
+    border-radius: 50%;
+    background: var(--mo-glass-fill-strong);
+    color: var(--mo-text-primary);
+
+    &--send {
+      border: 0;
+      background: var(--mo-gradient-ai);
+      box-shadow: var(--mo-effect-glow-primary);
+      color: var(--mo-text-on-ai);
+    }
+
+    @include disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    > svg {
+      width: var(--mo-ai-prompt-action-icon);
+      height: var(--mo-ai-prompt-action-icon);
+    }
+  }
+}
+
+// Conversa. Autor: --user (direita, roxo), --agent (esquerda), --system (centralizado).
+.mo-chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mo-chat-gap);
+  padding: var(--mo-chat-py) var(--mo-chat-px);
+  border: 1px solid var(--mo-border-subtle);
+  border-radius: var(--mo-chat-radius);
+  background: var(--mo-bg-surface);
+
+  &__messages {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mo-chat-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.mo-chat-message {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--mo-chat-message-gap);
+
+  &__avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--mo-chat-message-avatar-size);
+    height: var(--mo-chat-message-avatar-size);
+    border-radius: 50%;
+    background: var(--mo-ai-subtle);
+    color: var(--mo-ai-on-subtle);
+
+    > svg {
+      width: var(--mo-chat-message-avatar-icon);
+      height: var(--mo-chat-message-avatar-icon);
+    }
+  }
+
+  &__bubble {
+    @include text-style(medium);
+    display: flex;
+    flex-direction: column;
+    gap: var(--mo-chat-message-bubble-gap);
+    max-width: min(var(--mo-chat-message-bubble-max-w), 85%);
+    padding: var(--mo-chat-message-bubble-py) var(--mo-chat-message-bubble-px);
+    border-radius: var(--mo-chat-message-bubble-radius);
+    border-end-start-radius: var(--mo-chat-message-bubble-radius-tail);
+    background: var(--mo-bg-subtle);
+    color: var(--mo-text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  &__meta {
+    @include text-style(small);
+    color: var(--mo-text-muted);
+  }
+
+  &--user {
+    flex-direction: row-reverse;
+  }
+
+  &--user &__bubble {
+    border-end-start-radius: var(--mo-chat-message-bubble-radius);
+    border-end-end-radius: var(--mo-chat-message-bubble-radius-tail);
+    background: var(--mo-brand-default);
+    color: var(--mo-text-on-brand);
+  }
+
+  &--user &__meta {
+    color: inherit;
+    opacity: 0.85;
+  }
+
+  &--system {
+    justify-content: center;
+    @include text-style(small);
+    color: var(--mo-text-muted);
+  }
+}

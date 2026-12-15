@@ -1,0 +1,15 @@
+# Estilos de texto. Formato: nome = família | peso | tamanho | altura de linha | espaçamento
+# Tamanho aceita "desktop,tablet,mobile".
+display-large = ff/inter | fw/600 | fs/56,fs/56,fs/40 | lh/64 | ls/0
+display-medium = ff/inter | fw/600 | fs/48,fs/48,fs/36 | lh/56 | ls/0
+display-small = ff/inter | fw/600 | fs/32 | lh/40 | ls/0
+h1 = ff/inter | fw/600 | fs/24 | lh/32 | ls/0
+h2 = ff/inter | fw/600 | fs/20 | lh/28 | ls/0
+h3 = ff/inter | fw/600 | fs/18 | lh/26 | ls/0
+large = ff/inter | fw/400 | fs/16 | lh/24 | ls/0
+large-bold = ff/inter | fw/600 | fs/16 | lh/24 | ls/0
+medium = ff/inter | fw/400 | fs/14 | lh/24 | ls/0
+medium-bold = ff/inter | fw/600 | fs/14 | lh/24 | ls/0
+small = ff/inter | fw/400 | fs/12 | lh/16 | ls/0
+small-bold = ff/inter | fw/600 | fs/12 | lh/16 | ls/0
+code = ff/mono | fw/400 | fs/12 | lh/24 | ls/0

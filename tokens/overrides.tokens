@@ -1,0 +1,18 @@
+# Ajustes de acessibilidade aplicados POR CIMA do Figma (WCAG 2.1 AA).
+# Cada linha troca o valor de um token de tema. Ao corrigir no Figma, apague a linha.
+# Formato igual ao de themes.tokens.
+#
+# text/muted claro: #a3a3a0 sobre branco dá 2,5:1 (mínimo 4,5:1). neutral/600 dá 5,3:1.
+# text/muted escuro: #6b6b6b sobre #151515 dá 3,4:1. neutral/500 dá 7,2:1.
+text/muted = color/neutral/600 | color/neutral/500
+# border/control claro: #a3a3a0 sobre branco dá 2,5:1 (mínimo 3:1 para borda de controle, 1.4.11).
+border/control = color/neutral/600 | color/neutral/600
+border/hover = color/neutral/700 | color/neutral/500
+# brand/hover escuro: branco sobre primary/400 (#9473ff) dá 3,4:1. Escurecer no hover mantém 5,7:1.
+brand/hover = color/primary/600 | color/primary/600
+brand/pressed = color/primary/700 | color/primary/700
+# feedback/success/default claro: branco sobre success/600 (#059669) dá 3,8:1 no botão e no badge sólido.
+# success/700 dá 5,5:1. O hover fica igual ao default no claro até existir um success/800 no Figma.
+feedback/success/default = color/feedback/success/700 | color/feedback/success/500
+# ai/default escuro: branco sobre primary/400 dá 3,4:1 no badge sólido de IA. primary/500 dá 4,7:1.
+ai/default = color/primary/500 | color/primary/500

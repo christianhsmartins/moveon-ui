@@ -1,0 +1,227 @@
+@use '../generated/components/navbar';
+@use '../generated/components/nav-item';
+@use '../generated/components/nav-subitem';
+@use '../generated/components/nav-group';
+@use '../generated/components/breadcrumb';
+@use '../generated/components/breadcrumb-item';
+@use '../generated/components/pagination';
+@use '../generated/components/pagination-item';
+@use '../abstracts' as *;
+
+// Navbar lateral. --rail deixa só os ícones. Item atual: aria-current="page".
+.mo-navbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mo-navbar-gap);
+  width: var(--mo-navbar-w);
+  height: 100%;
+  padding: var(--mo-navbar-py) var(--mo-navbar-px);
+  border-inline-end: var(--mo-navbar-border) solid var(--mo-border-subtle);
+  background: var(--mo-bg-surface);
+  overflow-y: auto;
+
+  &--rail {
+    align-items: center;
+    width: auto;
+  }
+
+  &__logo {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--mo-navbar-logo-size);
+    height: var(--mo-navbar-logo-size);
+    border-radius: var(--mo-navbar-logo-radius);
+    background: var(--mo-bg-inverse);
+    color: var(--mo-text-inverse);
+    @include text-style(medium-bold);
+  }
+
+  &__items {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--mo-navbar-items-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__group-title {
+    @include text-style(small-bold);
+    padding: var(--mo-nav-group-title-py) var(--mo-nav-group-title-px);
+    color: var(--mo-text-muted);
+  }
+
+  &__footer {
+    padding-top: var(--mo-navbar-footer-pt);
+    border-top: var(--mo-navbar-border) solid var(--mo-border-subtle);
+  }
+}
+
+.mo-nav-item {
+  @include unstyled-control;
+  @include text-style(medium-bold);
+  @include transition(background, color);
+  display: flex;
+  align-items: center;
+  gap: var(--mo-nav-item-gap);
+  width: 100%;
+  height: var(--mo-nav-item-h);
+  padding: 0 var(--mo-nav-item-px);
+  border-radius: var(--mo-nav-item-radius);
+  color: var(--mo-text-secondary);
+
+  @include hover {
+    background: var(--mo-bg-muted);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mo-border-focus);
+    outline-offset: -2px;
+  }
+
+  &[aria-current],
+  &[aria-selected='true'] {
+    background: var(--mo-brand-subtle);
+    box-shadow: var(--mo-effect-glass-sm);
+    color: var(--mo-text-primary);
+
+    > svg {
+      color: var(--mo-brand-default);
+    }
+
+    @include hover {
+      background: var(--mo-brand-subtle-hover);
+    }
+  }
+
+  @include disabled {
+    opacity: var(--mo-nav-item-opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  > svg {
+    flex: none;
+    width: var(--mo-nav-item-icon);
+    height: var(--mo-nav-item-icon);
+  }
+
+  &__label {
+    flex: 1;
+    @include truncate;
+  }
+
+  &__count {
+    @include text-style(small-bold);
+    padding: var(--mo-nav-item-count-py) var(--mo-nav-item-count-px);
+    border-radius: var(--mo-radius-9999);
+    background: var(--mo-bg-subtle);
+    color: var(--mo-text-secondary);
+  }
+
+  &--rail {
+    justify-content: center;
+    width: var(--mo-nav-item-rail-size);
+    height: var(--mo-nav-item-rail-size);
+    padding: 0;
+  }
+
+  &--sub {
+    height: auto;
+    padding: var(--mo-nav-subitem-py) var(--mo-nav-subitem-pr) var(--mo-nav-subitem-py) var(--mo-nav-subitem-pl);
+    border-radius: var(--mo-nav-subitem-radius);
+    font-weight: var(--mo-fw-400);
+
+    &[aria-current] {
+      box-shadow: none;
+      color: var(--mo-text-brand);
+    }
+  }
+}
+
+// <nav aria-label="Você está em"><ol class="mo-breadcrumb"><li>…</li></ol></nav>
+.mo-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mo-breadcrumb-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  @include text-style(medium);
+  color: var(--mo-text-secondary);
+
+  > li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mo-breadcrumb-gap);
+
+    & + li::before {
+      content: '/';
+      color: var(--mo-text-muted);
+    }
+  }
+
+  a {
+    @include focus-ring;
+    padding: 0 var(--mo-breadcrumb-item-px);
+    border-radius: var(--mo-breadcrumb-item-radius);
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--mo-text-primary);
+      text-decoration: underline;
+    }
+  }
+
+  [aria-current='page'] {
+    padding: 0 var(--mo-breadcrumb-item-px);
+    color: var(--mo-text-primary);
+    font-weight: var(--mo-fw-600);
+  }
+}
+
+.mo-pagination {
+  display: flex;
+  align-items: center;
+  gap: var(--mo-pagination-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    @include unstyled-control;
+    @include text-style(medium-bold);
+    @include transition(background, color);
+    @include focus-ring;
+    display: inline-grid;
+    place-items: center;
+    min-width: var(--mo-pagination-item-min-w);
+    height: var(--mo-pagination-item-h);
+    padding: 0 var(--mo-pagination-item-px);
+    border-radius: var(--mo-pagination-item-radius);
+    color: var(--mo-text-secondary);
+
+    @include hover {
+      background: var(--mo-bg-muted);
+      color: var(--mo-text-primary);
+    }
+
+    &[aria-current='page'] {
+      background: var(--mo-brand-subtle);
+      color: var(--mo-brand-on-subtle);
+    }
+
+    @include disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    > svg {
+      width: var(--mo-size-16);
+      height: var(--mo-size-16);
+    }
+  }
+}

@@ -1,0 +1,192 @@
+@use '../generated/components/input';
+@use '../generated/components/input-field';
+@use '../generated/components/textarea';
+@use '../generated/components/label';
+@use '../generated/components/fieldset';
+@use '../abstracts' as *;
+
+// Campo: rótulo + controle + ajuda/erro.
+.mo-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mo-input-gap);
+  min-width: 0;
+
+  &__label {
+    @include text-style(medium-bold);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mo-label-gap);
+    color: var(--mo-text-primary);
+  }
+
+  &__required {
+    color: var(--mo-feedback-danger-default);
+  }
+
+  &__helper,
+  &__error {
+    font-size: var(--mo-input-helper-fs);
+    line-height: var(--mo-lh-16);
+    color: var(--mo-text-secondary);
+  }
+
+  &__error {
+    display: flex;
+    align-items: center;
+    gap: var(--mo-input-error-gap);
+    color: var(--mo-feedback-danger-on-subtle);
+
+    > svg {
+      flex: none;
+      width: var(--mo-input-error-icon);
+      height: var(--mo-input-error-icon);
+    }
+  }
+}
+
+// Caixa do input. Serve direto num <input> ou como invólucro com ícones:
+// <div class="mo-input"><svg/><input class="mo-input__control"/></div>
+.mo-input {
+  --_h: var(--mo-input-field-md-h);
+  --_px: var(--mo-input-field-md-px);
+  --_fs: var(--mo-input-field-md-fs);
+  --_icon: var(--mo-input-field-md-icon);
+  --_border: var(--mo-border-control);
+
+  @include transition(border-color, box-shadow, background-color);
+  display: flex;
+  align-items: center;
+  gap: var(--mo-input-field-gap);
+  width: 100%;
+  min-width: 0;
+  height: var(--_h);
+  margin: 0;
+  padding: 0 var(--_px);
+  border: var(--mo-input-field-border) solid var(--_border);
+  border-radius: var(--mo-input-field-radius);
+  background: var(--mo-bg-surface);
+  color: var(--mo-text-primary);
+  font-family: var(--mo-ff-inter);
+  font-size: var(--_fs);
+  line-height: var(--mo-lh-24);
+
+  &::placeholder,
+  &__control::placeholder {
+    color: var(--mo-text-muted);
+    opacity: 1;
+  }
+
+  &:hover {
+    --_border: var(--mo-border-hover);
+  }
+
+  &:focus-visible,
+  &:focus-within {
+    --_border: var(--mo-border-focus);
+    outline: none;
+    box-shadow: 0 0 0 calc(var(--mo-input-field-border-focus) - var(--mo-input-field-border)) var(--_border),
+      0 0 0 var(--mo-shadow-ring-3) var(--mo-color-alpha-primary-25);
+  }
+
+  &[aria-invalid='true'],
+  &:has(> .mo-input__control[aria-invalid='true']) {
+    --_border: var(--mo-feedback-danger-default);
+  }
+
+  // :read-only casa com qualquer elemento não editável (div, option...), por isso o seletor é restrito.
+  &:is(input, textarea):read-only,
+  &:has(> .mo-input__control:read-only) {
+    border-color: var(--mo-border-subtle);
+    background: var(--mo-bg-subtle);
+  }
+
+  &:disabled,
+  &:has(> .mo-input__control:disabled) {
+    border-color: var(--mo-border-subtle);
+    background: var(--mo-bg-subtle);
+    color: var(--mo-text-disabled);
+    cursor: not-allowed;
+  }
+
+  &--sm {
+    --_h: var(--mo-input-field-sm-h);
+    --_px: var(--mo-input-field-sm-px);
+    --_fs: var(--mo-input-field-sm-fs);
+    --_icon: var(--mo-input-field-sm-icon);
+  }
+
+  &--lg {
+    --_h: var(--mo-input-field-lg-h);
+    --_px: var(--mo-input-field-lg-px);
+    --_fs: var(--mo-input-field-lg-fs);
+    --_icon: var(--mo-input-field-lg-icon);
+  }
+
+  &__control {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+
+  > svg {
+    flex: none;
+    width: var(--_icon);
+    height: var(--_icon);
+    color: var(--mo-text-muted);
+  }
+}
+
+textarea.mo-input,
+.mo-input--textarea {
+  height: auto;
+  min-height: var(--mo-textarea-h);
+  padding: var(--mo-textarea-py) var(--mo-textarea-px);
+  border-radius: var(--mo-textarea-radius);
+  font-size: var(--mo-textarea-fs);
+  resize: vertical;
+}
+
+select.mo-input {
+  appearance: none;
+  padding-inline-end: calc(var(--_px) + var(--_icon) + var(--mo-space-8));
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right calc(var(--_px) + 5px) center, right var(--_px) center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+.mo-fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mo-fieldset-gap);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  > legend {
+    @include text-style(medium-bold);
+    padding: 0;
+  }
+
+  &__options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mo-fieldset-options-gap-vertical);
+
+    &--horizontal {
+      flex-flow: row wrap;
+      gap: var(--mo-fieldset-options-gap-horizontal);
+    }
+  }
+}

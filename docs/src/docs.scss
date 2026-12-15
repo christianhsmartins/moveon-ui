@@ -1,0 +1,147 @@
+// Estilos só da documentação. Usa a API Sass pública do pacote.
+@use '../../src/styles/api' as mo;
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: mo.token('space/24');
+}
+
+.docs {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  min-height: 100dvh;
+
+  @include mo.down(mobile) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  &__sidebar {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+
+    @include mo.down(mobile) {
+      position: static;
+      height: auto;
+
+      .mo-navbar {
+        width: 100%;
+        border-inline-end: 0;
+        border-bottom: 1px solid mo.token('border/subtle');
+      }
+    }
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    gap: mo.token('space/48');
+    width: 100%;
+    max-width: 68rem;
+    margin-inline: auto;
+    padding: mo.token('space/48') mo.token('space/32') mo.token('space/80');
+
+    @include mo.down(mobile) {
+      padding: mo.token('space/24') mo.token('space/16') mo.token('space/64');
+    }
+  }
+
+  &__group {
+    display: flex;
+    flex-direction: column;
+    gap: mo.token('space/24');
+  }
+
+  &__lead {
+    @include mo.text-style(large);
+    max-width: 44rem;
+    color: mo.token('text/secondary');
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: mo.token('space/16');
+  }
+
+  &__stack {
+    display: flex;
+    flex-direction: column;
+    gap: mo.token('space/16');
+    width: 100%;
+    max-width: 26rem;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: mo.token('space/16');
+    width: 100%;
+  }
+
+  &__demo {
+    display: flex;
+    flex-direction: column;
+    gap: mo.token('space/16');
+    padding: mo.token('space/24');
+    border: 1px dashed mo.token('border/default');
+    border-radius: mo.token('radius/16');
+    background: mo.token('bg/canvas');
+  }
+
+  &__code {
+    @include mo.text-style(code);
+    margin: 0;
+    padding: mo.token('space/16');
+    border-radius: mo.token('radius/8');
+    border: 1px solid mo.token('border/subtle');
+    background: mo.token('color/neutral/950');
+    color: mo.token('color/white');
+    overflow-x: auto;
+    tab-size: 2;
+  }
+
+  &__swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    gap: mo.token('space/8');
+  }
+
+  &__swatch {
+    display: flex;
+    flex-direction: column;
+    gap: mo.token('space/4');
+    @include mo.text-style(small);
+
+    > span:first-child {
+      height: mo.token('size/48');
+      border: 1px solid mo.token('border/default');
+      border-radius: mo.token('radius/8');
+    }
+
+    > code {
+      color: mo.token('text/secondary');
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__scale {
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    align-items: center;
+    gap: mo.token('space/8') mo.token('space/16');
+    @include mo.text-style(small);
+
+    > span {
+      height: mo.token('size/12');
+      border-radius: mo.token('radius/2');
+      background: mo.token('brand/default');
+    }
+  }
+
+  code {
+    font-family: mo.token('ff/mono');
+    font-size: 0.9em;
+  }
+}

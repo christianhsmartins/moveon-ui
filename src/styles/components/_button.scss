@@ -1,0 +1,194 @@
+@use '../generated/components/button';
+@use '../abstracts' as *;
+
+// Botão. Variantes: primary, secondary, ghost, ai, black, white, danger, success.
+// Tamanhos: sm, md (padrão), lg. Forma: --icon (só ícone), --block (largura total).
+.mo-button {
+  --_h: var(--mo-button-md-h);
+  --_px: var(--mo-button-md-px);
+  --_icon: var(--mo-button-md-icon);
+  --_bg: transparent;
+  --_fg: var(--mo-text-primary);
+  --_border: transparent;
+
+  @include unstyled-control;
+  @include text-style(medium-bold);
+  @include transition(background-color, border-color, box-shadow, opacity);
+  @include focus-ring;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mo-button-gap);
+  min-width: var(--mo-button-min-w);
+  height: var(--_h);
+  padding: 0 var(--_px);
+  border: var(--mo-button-border) solid var(--_border);
+  border-radius: var(--mo-button-radius);
+  background: var(--_bg);
+  color: var(--_fg);
+  white-space: nowrap;
+  user-select: none;
+
+  @include disabled {
+    opacity: var(--mo-button-opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  &[aria-busy='true'] {
+    cursor: progress;
+  }
+
+  &--primary {
+    --_bg: var(--mo-brand-default);
+    --_fg: var(--mo-text-on-brand);
+
+    @include hover {
+      --_bg: var(--mo-brand-hover);
+    }
+
+    @include active {
+      --_bg: var(--mo-brand-pressed);
+    }
+  }
+
+  &--secondary {
+    --_border: var(--mo-border-control);
+
+    @include hover {
+      --_bg: var(--mo-bg-subtle);
+      --_border: var(--mo-border-hover);
+    }
+
+    @include active {
+      --_bg: var(--mo-bg-muted);
+      --_border: var(--mo-border-hover);
+    }
+  }
+
+  &--ghost {
+    @include hover {
+      --_bg: var(--mo-bg-muted);
+    }
+
+    @include active {
+      --_bg: var(--mo-neutral-subtle-hover);
+    }
+  }
+
+  &--ai {
+    --_bg: var(--mo-gradient-ai);
+    --_fg: var(--mo-text-on-ai);
+    border-width: 0;
+
+    @include hover {
+      --_bg: var(--mo-gradient-ai-hover);
+    }
+  }
+
+  &--black {
+    --_bg: var(--mo-bg-inverse);
+    --_fg: var(--mo-text-inverse);
+
+    @include hover {
+      --_bg: var(--mo-neutral-hover);
+    }
+  }
+
+  &--white {
+    --_bg: var(--mo-bg-surface);
+    --_border: var(--mo-border-subtle);
+    box-shadow: var(--mo-effect-glass-sm);
+
+    @include hover {
+      --_bg: var(--mo-bg-subtle);
+    }
+
+    @include active {
+      --_bg: var(--mo-bg-muted);
+    }
+  }
+
+  &--danger {
+    --_bg: var(--mo-feedback-danger-default);
+    --_fg: var(--mo-text-inverse);
+
+    @include hover {
+      --_bg: var(--mo-feedback-danger-hover);
+    }
+  }
+
+  &--success {
+    --_bg: var(--mo-feedback-success-default);
+    --_fg: var(--mo-text-inverse);
+
+    @include hover {
+      --_bg: var(--mo-feedback-success-hover);
+    }
+  }
+
+  &--sm {
+    --_h: var(--mo-button-sm-h);
+    --_px: var(--mo-button-sm-px);
+    --_icon: var(--mo-button-sm-icon);
+    @include text-style(small-bold);
+    gap: var(--mo-button-sm-gap);
+  }
+
+  &--lg {
+    --_h: var(--mo-button-lg-h);
+    --_px: var(--mo-button-lg-px);
+    --_icon: var(--mo-button-lg-icon);
+    @include text-style(large-bold);
+  }
+
+  &--icon {
+    width: var(--_h);
+    min-width: var(--_h);
+    padding: 0;
+  }
+
+  &--block {
+    display: flex;
+    width: 100%;
+  }
+
+  &__icon,
+  > svg {
+    flex: none;
+    width: var(--_icon);
+    height: var(--_icon);
+  }
+}
+
+// Grupo de botões: --attached cola os itens, padrão deixa um respiro.
+.mo-button-group {
+  display: inline-flex;
+  gap: var(--mo-button-group-gap-spaced);
+
+  &--attached {
+    gap: 0;
+
+    > .mo-button {
+      border-radius: 0;
+
+      &:not(:first-child) {
+        margin-inline-start: calc(var(--mo-button-border) * -1);
+      }
+
+      &:first-child {
+        border-start-start-radius: var(--mo-button-group-radius-attached);
+        border-end-start-radius: var(--mo-button-group-radius-attached);
+      }
+
+      &:last-child {
+        border-start-end-radius: var(--mo-button-group-radius-attached);
+        border-end-end-radius: var(--mo-button-group-radius-attached);
+      }
+
+      &:focus-visible {
+        position: relative;
+        z-index: 1;
+      }
+    }
+  }
+}
