@@ -54,7 +54,8 @@
     "docs:build": "npm run tokens && vite build docs",
     "typecheck": "tsc --noEmit",
     "check:contrast": "node scripts/check-contrast.mjs",
-    "check": "npm run tokens && npm run typecheck && npm run check:contrast && npm run build",
+    "check:vars": "node scripts/check-vars.mjs",
+    "check": "npm run tokens && npm run typecheck && npm run check:contrast && npm run check:vars && npm run build",
     "release:dry": "npm run check && npm pack --dry-run"
   },
   "peerDependencies": {
