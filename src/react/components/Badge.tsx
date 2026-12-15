@@ -4,9 +4,13 @@ import { cx } from '../utils/cx';
 export type Tone = 'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'info' | 'ai';
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
+  /** Significado da cor. Não dependa só dela: o texto precisa dizer o status. */
   tone?: Tone;
+  /** Fundo cheio, para mais destaque. */
   solid?: boolean;
+  /** Altura do selo. */
   size?: 'sm' | 'md';
+  /** Mostra um ponto decorativo antes do texto. */
   dot?: boolean;
 }
 
@@ -27,7 +31,9 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
 });
 
 export interface ChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange'> {
+  /** Estado ligado. Vira aria-pressed no botão. */
   selected?: boolean;
+  /** Chamada com o novo estado quando a pessoa liga ou desliga o filtro. */
   onSelectedChange?: (selected: boolean) => void;
 }
 

@@ -3,9 +3,13 @@ import { useControllable } from './useControllable';
 import { useRovingFocus } from './useRovingFocus';
 
 export interface UseTabsOptions {
+  /** Aba selecionada, quando o estado fica com quem usa (modo controlado). */
   value?: string;
+  /** Aba selecionada ao montar, quando o estado fica com o hook. */
   defaultValue?: string;
+  /** Chamada com o valor da aba quando a seleção muda. */
   onValueChange?: (value: string) => void;
+  /** Direção das setas do teclado. */
   orientation?: 'horizontal' | 'vertical';
 }
 

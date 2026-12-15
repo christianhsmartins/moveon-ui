@@ -12,6 +12,7 @@ function useTabsContext() {
 }
 
 export interface TabsProps extends UseTabsOptions {
+  /** TabList com os Tab e, depois, um TabPanel por aba. */
   children: ReactNode;
 }
 
@@ -21,7 +22,9 @@ export function Tabs({ children, ...options }: TabsProps) {
 }
 
 export interface TabListProps extends HTMLAttributes<HTMLDivElement> {
+  /** Visual das abas. */
   variant?: 'pill' | 'underline' | 'block';
+  /** Empilha as abas. Use junto com `orientation="vertical"` no Tabs para as setas acompanharem. */
   vertical?: boolean;
 }
 
@@ -36,12 +39,18 @@ export function TabList({ variant = 'pill', vertical, className, ...rest }: TabL
   );
 }
 
-export function Tab({ value, className, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { value: string }) {
+export function Tab({ value, className, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & {
+  /** Identificador da aba. Liga o Tab ao TabPanel de mesmo valor. */
+  value: string;
+}) {
   const { getTabProps } = useTabsContext();
   return <button className={cx('mo-tabs__tab', className)} {...getTabProps(value)} {...rest} />;
 }
 
-export function TabPanel({ value, className, ...rest }: HTMLAttributes<HTMLDivElement> & { value: string }) {
+export function TabPanel({ value, className, ...rest }: HTMLAttributes<HTMLDivElement> & {
+  /** Identificador da aba que mostra este painel. */
+  value: string;
+}) {
   const { getPanelProps } = useTabsContext();
   return <div className={cx('mo-tabs__panel', className)} {...getPanelProps(value)} {...rest} />;
 }

@@ -6,12 +6,17 @@ import { cx } from '../utils/cx';
 export type AlertTone = 'info' | 'success' | 'warning' | 'danger' | 'ai';
 
 export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
+  /** Tipo do aviso. `danger` e `warning` interrompem o leitor de tela (role alert); os demais esperam a vez (role status). */
   tone?: AlertTone;
+  /** Título em destaque, acima do texto. */
   title?: ReactNode;
+  /** Ícone decorativo no início. */
   icon?: ReactNode;
+  /** Faixa de largura total, sem cantos arredondados, para o topo da página. */
   banner?: boolean;
   /** Mostra o botão de fechar e avisa quando ele é acionado. */
   onClose?: () => void;
+  /** Nome acessível do botão de fechar. */
   closeLabel?: string;
 }
 
@@ -44,7 +49,9 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(function Alert(
 });
 
 export interface ProgressProps extends ProgressHTMLAttributes<HTMLProgressElement> {
+  /** Cor do preenchimento. */
   tone?: 'brand' | 'accent';
+  /** Espessura da barra. */
   size?: 'sm' | 'md' | 'lg';
 }
 
@@ -64,7 +71,9 @@ export const Progress = forwardRef<HTMLProgressElement, ProgressProps>(function 
 });
 
 export interface SpinnerProps extends HTMLAttributes<HTMLSpanElement> {
+  /** Diâmetro. */
   size?: 'sm' | 'md' | 'lg';
+  /** Cor. `current` herda a cor do texto, para usar dentro de botões. */
   tone?: 'brand' | 'neutral' | 'current';
   /** Texto para leitor de tela. Sem ele o spinner é decorativo. */
   label?: string;
@@ -80,12 +89,17 @@ export function Spinner({ size = 'md', tone = 'brand', label, className, ...rest
   );
 }
 
-export function Skeleton({ shape = 'text', className, ...rest }: HTMLAttributes<HTMLSpanElement> & { shape?: 'text' | 'title' | 'circle' | 'block' }) {
+export function Skeleton({ shape = 'text', className, ...rest }: HTMLAttributes<HTMLSpanElement> & {
+  /** Forma do conteúdo que ainda vai carregar. */
+  shape?: 'text' | 'title' | 'circle' | 'block';
+}) {
   return <span aria-hidden="true" className={cx('mo-skeleton', shape !== 'text' && `mo-skeleton--${shape}`, className)} {...rest} />;
 }
 
 export interface TooltipProps {
+  /** Texto da dica. Curto e sem controles dentro. */
   content: ReactNode;
+  /** Lado em que a dica aparece. */
   placement?: 'top' | 'bottom';
   /** O gatilho: um único elemento focável. */
   children: ReactElement<Record<string, unknown>>;
@@ -104,9 +118,13 @@ export function Tooltip({ content, placement = 'top', children }: TooltipProps) 
 }
 
 export interface EmptyStateProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
+  /** Frase curta que diz o que está vazio. */
   title: ReactNode;
+  /** Explica o motivo e o próximo passo. */
   description?: ReactNode;
+  /** Ilustração ou ícone decorativo. */
   icon?: ReactNode;
+  /** Botões para sair do estado vazio. */
   actions?: ReactNode;
 }
 

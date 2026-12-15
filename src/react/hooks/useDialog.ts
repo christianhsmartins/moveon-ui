@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, type MouseEvent } from 'react';
 
 export interface UseDialogOptions {
+  /** Abre e fecha o diálogo. */
   open: boolean;
+  /** Chamada ao fechar por Esc ou pelo clique no fundo. */
   onClose: () => void;
   /** Fecha ao clicar no fundo. Padrão: true. */
   closeOnBackdrop?: boolean;

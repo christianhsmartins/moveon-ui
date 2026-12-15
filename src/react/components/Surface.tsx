@@ -2,6 +2,7 @@ import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { cx } from '../utils/cx';
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
+  /** Fundo do card. `glass` é translúcido e pede uma superfície atrás; `subtle` funciona dentro de seções brancas. */
   variant?: 'glass' | 'subtle' | 'inverse' | 'accent';
 }
 
@@ -11,6 +12,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({ varian
 });
 
 export interface TileProps extends HTMLAttributes<HTMLDivElement> {
+  /** Cor de fundo do tile. */
   tone?: 'violet' | 'lilac' | 'inverse' | 'surface';
   /** Rótulo no canto superior (ex.: "Jornada"). */
   label: ReactNode;
@@ -46,11 +48,17 @@ export const Tile = forwardRef<HTMLDivElement, TileProps>(function Tile(
 });
 
 export interface StatCardProps extends HTMLAttributes<HTMLDivElement> {
+  /** Nome do indicador. */
   label: ReactNode;
+  /** Número ou valor em destaque. */
   value: ReactNode;
+  /** Ícone decorativo ao lado do nome. */
   icon?: ReactNode;
+  /** Variação em relação ao período anterior, com o sentido escrito (ex.: "+12% no mês"). */
   delta?: ReactNode;
+  /** Sentido da variação. Muda a cor, então o texto precisa dizer o mesmo. */
   deltaDirection?: 'up' | 'down';
+  /** Versão menor, para grades densas. */
   compact?: boolean;
 }
 
@@ -72,9 +80,13 @@ export function StatCard({ label, value, icon, delta, deltaDirection = 'up', com
 }
 
 export interface SectionProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
+  /** Fundo da seção. `plain` não tem fundo nem borda. */
   variant?: 'surface' | 'subtle' | 'plain';
+  /** Título da seção. */
   title?: ReactNode;
+  /** Texto de apoio abaixo do título. */
   description?: ReactNode;
+  /** Botões ou links no canto do cabeçalho. */
   actions?: ReactNode;
   /** Nível do título (h2 por padrão). */
   headingLevel?: 2 | 3 | 4;
@@ -101,7 +113,9 @@ export function Section({ variant = 'surface', title, description, actions, head
 export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {
   /** Nome da pessoa: vira as iniciais e o texto alternativo. */
   name: string;
+  /** Endereço da foto. Sem ela aparecem as iniciais. */
   src?: string;
+  /** Diâmetro. */
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 }
 
