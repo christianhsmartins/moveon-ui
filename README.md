@@ -21,19 +21,19 @@ A documentação mostra todos os tokens e componentes ao vivo, com troca de tema
 ## Usar no app
 
 ```bash
-npm install moveon-ui
+npm install @moveon/ui
 ```
 
 ```tsx
 // Tudo de uma vez (13,7 kB gzip)
-import 'moveon-ui/styles.css';
+import '@moveon/ui/styles.css';
 
 // Ou só o que a tela usa (tokens + base + botão: 4,9 kB gzip)
-import 'moveon-ui/tokens.css';
-import 'moveon-ui/base.css';
-import 'moveon-ui/css/button.css';
+import '@moveon/ui/tokens.css';
+import '@moveon/ui/base.css';
+import '@moveon/ui/css/button.css';
 
-import { Button, Field, Input, useTabs } from 'moveon-ui';
+import { Button, Field, Input, useTabs } from '@moveon/ui';
 ```
 
 Sem React, as mesmas classes servem em qualquer marcação:
@@ -46,7 +46,7 @@ Sem React, as mesmas classes servem em qualquer marcação:
 Em Sass, o pacote expõe mixins e uma função para ler tokens:
 
 ```scss
-@use 'moveon-ui/scss' as mo;
+@use '@moveon/ui/scss' as mo;
 
 .minha-tela {
   padding: mo.token('space/24');
@@ -131,14 +131,53 @@ docs/              documentação (Vite), roda em localhost
 
 ## Publicação
 
-O pacote está com `"private": true` para não ser publicado por engano: um pacote sem escopo vai para o npm como **público**. Antes da primeira versão é preciso decidir o registro e o nome (com escopo).
+O pacote vai para o npm público como `@moveon/ui`. O escopo `@moveon` precisa ser uma organização do npm controlada pela equipe. Se o nome não estiver livre, troque o `name` no `package.json` e os exemplos de import.
 
-Quando for publicar, seguindo o plano de segurança:
+Como a publicação funciona, seguindo o plano de segurança:
 
-- Publique pela CI com identidade OIDC (trusted publishing e `--provenance`), sem token de longa duração.
-- Conta do npm ou do GitHub com 2FA.
-- O pacote leva só `dist/` e `src/styles/` (lista `files`). Confira com `npm run release:dry`.
-- `.npmrc` tem `ignore-scripts=true`: dependências não rodam script na instalação. Por isso `prepack` e `prepublishOnly` também não rodam; o build é sempre explícito (`npm run check`).
+- **Sem token guardado.** O workflow `release.yml` se identifica no npm por OIDC (trusted publishing) e gera provenance, que liga cada versão ao commit e ao build que a produziu.
+- **Aprovação com 2FA.** A CI só deixa a versão em espera (`npm stage publish`). Ela vai ao ar quando uma pessoa roda `npm stage approve`, que pede o segundo fator.
+- **Conteúdo conferido.** O pacote leva só `dist/` e `src/styles/` (lista `files`). Confira com `npm run release:dry`.
+- **Sem script de instalação.** `.npmrc` tem `ignore-scripts=true`. Por isso `prepack` e `prepublishOnly` também não rodam, e o build é sempre explícito (`npm run check`).
+
+### Preparação, uma única vez
+
+1. Crie a organização `moveon` em npmjs.com (gratuita para pacotes públicos) e ative 2FA na conta.
+2. Faça a primeira publicação da sua máquina, a partir da `main`. O npm só aceita configurar o trusted publisher para um pacote que já existe, então esta versão sai sem provenance.
+
+   ```bash
+   npm login
+   npm ci && npm run check
+   npm publish
+   ```
+
+3. No npmjs.com, em Settings do pacote, seção Trusted Publisher, escolha GitHub Actions e preencha: usuário `christianhsmartins`, repositório `moveon-ui`, workflow `release.yml`, environment `npm`. Deixe marcado só o `npm stage publish`. O mesmo pela linha de comando:
+
+   ```bash
+   npm trust github @moveon/ui --file release.yml --repo christianhsmartins/moveon-ui --env npm --allow-stage-publish
+   ```
+
+   Segundo a documentação do npm, uma configuração nova expira se não publicar em até 2 dias. Faça este passo perto do primeiro release.
+
+4. Ainda em Settings, em Publishing access, marque "Require two-factor authentication and disallow tokens".
+5. Opcional: em Settings do repositório no GitHub, Environments, `npm`, adicione um revisor obrigatório.
+
+### A cada versão
+
+1. Suba a versão em um PR: `npm version patch --no-git-tag-version` (ou `minor`, `major`).
+2. Depois do merge, publique um Release no GitHub com a tag `vX.Y.Z` igual à versão do `package.json`. O workflow confere a tag, roda `npm run check` e envia a versão para aprovação.
+3. Aprove da sua máquina:
+
+   ```bash
+   npm stage list @moveon/ui
+   npm stage approve <stage-id>
+   ```
+
+Versões com sufixo, como `0.2.0-beta.1`, saem com a tag `next` e não viram `latest`.
+
+Os comandos `npm stage` e `npm trust` foram conferidos com o npm 11.21.3, que vem com o Node 24. O fluxo completo só será exercitado no primeiro release real.
+
+O pacote está como `"license": "UNLICENSED"`: o código fica visível, mas com todos os direitos reservados. Troque se a intenção for outra.
 
 Para testar no app antes de publicar: `npm run build && npm pack` e instale o `.tgz` gerado.
 

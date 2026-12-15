@@ -142,20 +142,20 @@ export function App() {
             title="Instalar e importar"
             description="Um CSS com tudo, ou só os tokens e os componentes que a tela usa."
             code={`
-npm install moveon-ui
+npm install @moveon/ui
 
 // Tudo de uma vez
-import 'moveon-ui/styles.css';
+import '@moveon/ui/styles.css';
 
 // Ou só o necessário
-import 'moveon-ui/tokens.css';
-import 'moveon-ui/base.css';
-import 'moveon-ui/css/button.css';
+import '@moveon/ui/tokens.css';
+import '@moveon/ui/base.css';
+import '@moveon/ui/css/button.css';
 
-import { Button } from 'moveon-ui';
+import { Button } from '@moveon/ui';
 
 // Em Sass, com mixins e tokens
-@use 'moveon-ui/scss' as mo;
+@use '@moveon/ui/scss' as mo;
 .minha-tela { padding: mo.token('space/24'); @include mo.down(mobile) { padding: mo.token('space/16'); } }
 `}
           >
