@@ -1,0 +1,54 @@
+name: Release
+
+# Roda quando um Release é publicado no GitHub (tag vX.Y.Z).
+# A CI só deixa a versão em espera no npm (staged), com provenance.
+# Ela vai ao ar depois de `npm stage approve`, que pede 2FA a quem mantém o pacote.
+# Não existe token do npm guardado no repositório: a identidade vem por OIDC.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    name: Envia a versão para aprovação no npm
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # OIDC: trusted publishing e provenance
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Tag confere com a versão do package.json
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::A tag $TAG não confere com a versão $version do package.json."
+            exit 1
+          fi
+      - run: npm ci
+      - name: Tokens, tipos, contraste e build
+        run: npm run check
+      - name: Envia para aprovação
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          case "$version" in
+            *-*) tag=next ;;
+            *) tag=latest ;;
+          esac
+          npm stage publish --provenance --tag "$tag"
