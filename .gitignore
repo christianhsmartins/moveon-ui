@@ -1,0 +1,10 @@
+node_modules/
+dist/
+docs-dist/
+src/styles/generated/
+*.tgz
+.DS_Store
+.env
+.env.*
+# arquivos locais de agentes (ver plano de segurança)
+.claude/settings.local.json
