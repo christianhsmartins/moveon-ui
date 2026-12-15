@@ -8,3 +8,5 @@ src/styles/generated/
 .env.*
 # arquivos locais de agentes (ver plano de segurança)
 .claude/settings.local.json
+
+docs/src/generated/

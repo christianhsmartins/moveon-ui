@@ -3,7 +3,9 @@ import { useCallback, type KeyboardEvent } from 'react';
 export interface RovingFocusOptions {
   /** Seletor dos itens navegáveis dentro do contêiner. */
   itemSelector: string;
+  /** Quais setas movem o foco. */
   orientation?: 'horizontal' | 'vertical' | 'both';
+  /** Depois do último item, volta ao primeiro. */
   loop?: boolean;
   /** Chamado quando o foco muda de item (as abas usam para ativar junto com o foco). */
   onFocusItem?: (element: HTMLElement) => void;

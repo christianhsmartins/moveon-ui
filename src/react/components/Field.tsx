@@ -15,9 +15,13 @@ type ControlSize = 'sm' | 'md' | 'lg';
 const sizeClass = (size: ControlSize = 'md') => size !== 'md' && `mo-input--${size}`;
 
 export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
+  /** Altura do campo. */
   size?: ControlSize;
+  /** Marca o campo com erro (aria-invalid). Dentro de um Field com `error` isso é automático. */
   invalid?: boolean;
+  /** Ícone decorativo antes do texto. */
   iconStart?: ReactNode;
+  /** Ícone ou botão depois do texto. */
   iconEnd?: ReactNode;
 }
 
@@ -39,6 +43,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
 });
 
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+  /** Marca o campo com erro (aria-invalid). */
   invalid?: boolean;
 }
 
@@ -47,7 +52,9 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
 });
 
 export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> {
+  /** Altura do campo. */
   size?: ControlSize;
+  /** Marca o campo com erro (aria-invalid). */
   invalid?: boolean;
 }
 
@@ -56,10 +63,13 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
 });
 
 export interface FieldProps {
+  /** Rótulo visível, ligado ao controle pelo id. */
   label: ReactNode;
+  /** Texto de ajuda abaixo do campo, lido junto com o rótulo. */
   helper?: ReactNode;
   /** Mensagem de erro. Quando existe, o controle recebe aria-invalid. */
   error?: ReactNode;
+  /** Mostra o asterisco e aplica required no controle. */
   required?: boolean;
   className?: string;
   /** Um único controle (Input, Textarea, Select). Recebe id e aria-describedby automaticamente. */
@@ -104,9 +114,19 @@ export function Field({ label, helper, error, required, className, children }: F
   );
 }
 
-type ToggleProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> & { label: ReactNode; invalid?: boolean };
+type ToggleProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> & {
+  /** Texto ao lado do controle. Clicar nele também marca. */
+  label: ReactNode;
+  /** Marca o controle com erro (aria-invalid). */
+  invalid?: boolean;
+};
 
-export const Checkbox = forwardRef<HTMLInputElement, ToggleProps & { indeterminate?: boolean }>(function Checkbox(
+export const Checkbox = forwardRef<HTMLInputElement, 
+  ToggleProps & {
+    /** Estado misto, para o "selecionar tudo" quando só parte dos itens está marcada. */
+    indeterminate?: boolean;
+  }
+>(function Checkbox(
   { label, invalid, indeterminate, className, ...rest },
   ref,
 ) {
@@ -136,7 +156,12 @@ export const Radio = forwardRef<HTMLInputElement, ToggleProps>(function Radio({ 
   );
 });
 
-export const Switch = forwardRef<HTMLInputElement, Omit<ToggleProps, 'invalid'> & { size?: 'sm' | 'md' }>(function Switch(
+export const Switch = forwardRef<HTMLInputElement, 
+  Omit<ToggleProps, 'invalid'> & {
+    /** Tamanho da chave. */
+    size?: 'sm' | 'md';
+  }
+>(function Switch(
   { label, size = 'md', className, ...rest },
   ref,
 ) {

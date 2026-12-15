@@ -50,11 +50,13 @@
   "scripts": {
     "tokens": "node scripts/build-tokens.mjs",
     "build": "npm run tokens && node scripts/build-css.mjs && tsup",
-    "docs": "npm run tokens && vite docs",
-    "docs:build": "npm run tokens && vite build docs",
-    "typecheck": "tsc --noEmit",
+    "docs:data": "node scripts/build-docs-data.mjs",
+    "docs": "npm run tokens && npm run docs:data && vite docs",
+    "docs:build": "npm run tokens && npm run docs:data && vite build docs",
+    "typecheck": "npm run docs:data && tsc --noEmit",
     "check:contrast": "node scripts/check-contrast.mjs",
-    "check": "npm run tokens && npm run typecheck && npm run check:contrast && npm run build",
+    "check:vars": "node scripts/check-vars.mjs",
+    "check": "npm run tokens && npm run typecheck && npm run check:contrast && npm run check:vars && npm run build",
     "release:dry": "npm run check && npm pack --dry-run"
   },
   "peerDependencies": {

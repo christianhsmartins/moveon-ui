@@ -4,13 +4,21 @@ import { useMenu } from '../hooks/useMenu';
 import { cx } from '../utils/cx';
 
 export interface DialogProps extends Omit<DialogHTMLAttributes<HTMLDialogElement>, 'title' | 'onClose'> {
+  /** Abre e fecha o diálogo. O estado fica com quem usa o componente. */
   open: boolean;
+  /** Chamada ao fechar por Esc, pelo botão de fechar ou pelo clique no fundo. */
   onClose: () => void;
+  /** Título. É o nome acessível do diálogo. */
   title: ReactNode;
+  /** Texto de apoio abaixo do título, lido junto com ele. */
   description?: ReactNode;
+  /** Área das ações, no rodapé. */
   footer?: ReactNode;
+  /** Largura máxima. */
   size?: 'sm' | 'md' | 'lg';
+  /** Fecha ao clicar fora do diálogo. */
   closeOnBackdrop?: boolean;
+  /** Nome acessível do botão de fechar. */
   closeLabel?: string;
 }
 
@@ -21,7 +29,7 @@ export function Dialog({
   description,
   footer,
   size = 'md',
-  closeOnBackdrop,
+  closeOnBackdrop = true,
   closeLabel = 'Fechar',
   className,
   children,
@@ -70,8 +78,11 @@ export interface MenuItem {
 }
 
 export interface MenuProps {
+  /** Texto do botão que abre o menu. */
   label: ReactNode;
+  /** Itens da lista: `id`, `label`, `icon`, `disabled` e `onSelect`. */
   items: MenuItem[];
+  /** Lado do botão em que a lista se alinha. */
   align?: 'start' | 'end';
   className?: string;
   /** Classe do gatilho. Padrão: mo-menu__trigger. Passe buttonClassName() para um botão. */

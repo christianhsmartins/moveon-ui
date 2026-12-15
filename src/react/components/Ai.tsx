@@ -4,9 +4,13 @@ import { cx } from '../utils/cx';
 export interface AiPromptProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'onSubmit'> {
   /** Nome acessível do campo. */
   label: string;
+  /** Chamada com o texto, sem espaços nas pontas, quando a pessoa envia. Não dispara com o campo vazio nem durante `loading`. */
   onSubmit?: (value: string) => void;
+  /** Resposta em andamento: troca o ícone de enviar pelo spinner e bloqueia novo envio. */
   loading?: boolean;
+  /** Marca o campo com erro (aria-invalid). */
   invalid?: boolean;
+  /** Nome acessível do botão de enviar. */
   sendLabel?: string;
   /** Ações extras à esquerda do botão de enviar (anexar, microfone). */
   actions?: ReactNode;
@@ -64,10 +68,13 @@ export const AiPrompt = forwardRef<HTMLTextAreaElement, AiPromptProps>(function 
 });
 
 export interface ChatMessageProps extends HTMLAttributes<HTMLLIElement> {
+  /** Quem falou. Define o lado e a cor do balão; `system` vira um aviso centralizado. */
   author: 'user' | 'agent' | 'system';
   /** Quem falou, para leitor de tela ("Você", "Assistente"). */
   authorLabel?: string;
+  /** Avatar decorativo, mostrado só nas mensagens do assistente. */
   avatar?: ReactNode;
+  /** Linha de apoio dentro do balão, como o horário. */
   meta?: ReactNode;
 }
 

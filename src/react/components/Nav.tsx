@@ -2,11 +2,13 @@ import { forwardRef, type AnchorHTMLAttributes, type ReactNode } from 'react';
 import { cx } from '../utils/cx';
 
 export interface NavItemProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
+  /** Ícone decorativo antes do texto. */
   icon?: ReactNode;
   /** Página atual: vira aria-current="page". */
   current?: boolean;
   /** Só o ícone. O texto continua existindo para leitor de tela. */
   rail?: boolean;
+  /** Contador à direita, como o número de itens pendentes. Some no modo `rail`. */
   count?: ReactNode;
 }
 

@@ -5,10 +5,13 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'ai' | 'black' |
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonStyleProps {
+  /** Tipo visual. `ai` fica reservado para ações da IA. */
   variant?: ButtonVariant;
+  /** Altura e tamanho do texto. */
   size?: ButtonSize;
   /** Botão só com ícone (quadrado). Exige aria-label. */
   iconOnly?: boolean;
+  /** Ocupa a largura inteira do contêiner. */
   block?: boolean;
 }
 
@@ -25,8 +28,11 @@ export function buttonClassName({ variant = 'primary', size = 'md', iconOnly, bl
 }
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, ButtonStyleProps {
+  /** Mostra o spinner no lugar do ícone inicial, aplica aria-busy e ignora novos cliques. */
   loading?: boolean;
+  /** Ícone antes do texto. */
   iconStart?: ReactNode;
+  /** Ícone depois do texto. */
   iconEnd?: ReactNode;
 }
 
@@ -54,7 +60,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 });
 
 export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
+  /** `brand` para links de ação; `neutral` acompanha a cor do texto ao redor. */
   tone?: 'brand' | 'neutral';
+  /** Tamanho do texto. */
   size?: 'sm' | 'md';
 }
 

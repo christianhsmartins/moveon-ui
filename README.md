@@ -16,7 +16,17 @@ npm install
 npm run docs        # abre em http://localhost:5173
 ```
 
-A documentação mostra todos os tokens e componentes ao vivo, com troca de tema. `?theme=dark` abre direto no escuro.
+A documentação tem um menu lateral por categoria (Guias, Fundamentos, Ações, Formulários, Navegação, Conteúdo, Feedback, IA e Roadmap), busca (`Ctrl K`) e troca de tema. `?theme=dark` abre direto no escuro.
+
+Cada componente tem a própria página, sempre na mesma ordem: Exemplo, Anatomia, variações, Em uso, Propriedades, Classes, Tokens, Uso, Acessibilidade e Relacionados. Todo exemplo traz o código em HTML e em React, com botão de copiar.
+
+O que pode ficar desatualizado é gerado do código, não escrito à mão:
+
+- **Propriedades** vêm dos tipos e dos comentários `/** */` em `src/react`. Para documentar uma prop, comente a prop.
+- **Classes, estados e tokens** vêm do CSS compilado de `src/styles/components`.
+- **O código dos exemplos** é gerado a partir do próprio exemplo renderizado na página.
+
+Para adicionar uma página de componente, inclua um `componentPage({...})` no arquivo da categoria em `docs/src/pages/components/`.
 
 ## Usar no app
 
@@ -97,6 +107,7 @@ Hoje `components.tokens` cobre os componentes já implementados (310 das 1.217 v
 ## Acessibilidade (WCAG 2.1 AA)
 
 - `npm run check:contrast` confere os pares de cor usados pelos componentes nos dois temas e quebra o build se algum ficar abaixo do mínimo.
+- `npm run check:vars` confere se toda custom property usada no CSS final existe. Uma variável sem definição invalida a declaração sem avisar.
 - `tokens/overrides.tokens` lista onde o código diverge do Figma para passar em AA (por exemplo `text/muted`, que no Figma dá 2,5:1). Cada linha tem o motivo. Corrigindo no Figma, apague a linha.
 - Aviso conhecido: branco sobre o início índigo do gradiente de IA dá 4,47:1 (mínimo 4,5). Precisa de ajuste no Figma.
 - Controles usam elementos nativos sempre que possível (`<dialog>`, `<details>`, `<progress>`, inputs), então foco, teclado e leitor de tela vêm do navegador.
@@ -113,10 +124,12 @@ Hoje `components.tokens` cobre os componentes já implementados (310 das 1.217 v
 
 ```
 tokens/            variáveis do Figma em texto (fonte dos tokens)
-scripts/           gerador de tokens, checagem de contraste e build do CSS
+scripts/           gerador de tokens, checagens (contraste, variáveis), build do CSS e dados da documentação
 src/styles/        Sass: abstracts (mixins), tokens, base e components
 src/react/         componentes finos e hooks de comportamento
 docs/              documentação (Vite), roda em localhost
+  src/pages/       conteúdo: guias, fundamentos e uma página por componente
+  src/generated/   propriedades, classes e tokens lidos do código (gerado, fora do git)
 ```
 
 ## Scripts
@@ -126,7 +139,9 @@ docs/              documentação (Vite), roda em localhost
 | `npm run docs` | Documentação em `http://localhost:5173` |
 | `npm run tokens` | Gera as custom properties a partir de `tokens/` |
 | `npm run build` | Gera `dist/`: CSS (tudo, tokens, base e um por componente), JS (ESM e CJS) e tipos |
-| `npm run check` | Tokens, tipos, contraste e build. Rode antes de abrir PR |
+| `npm run docs:data` | Lê propriedades, classes e tokens do código para a documentação (o `docs` já roda) |
+| `npm run check:vars` | Falha se o CSS usa uma custom property `--mo-*` que não foi definida |
+| `npm run check` | Tokens, tipos, contraste, variáveis e build. Rode antes de abrir PR |
 | `npm run release:dry` | `check` e mostra o que entraria no pacote, sem publicar |
 
 ## Publicação
