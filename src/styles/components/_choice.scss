@@ -1,0 +1,240 @@
+@use '../generated/components/chip';
+@use '../generated/components/segmented-control';
+@use '../generated/components/segmented-item';
+@use '../abstracts' as *;
+
+// Segmented com radios nativos: <div class="mo-segmented" role="radiogroup"><label class="mo-segmented__option"><input type="radio" class="mo-segmented__input" />…</label></div>
+// A base (.mo-segmented e __item com aria-pressed) está em _tabs.scss.
+.mo-segmented {
+  position: relative;
+
+  &--block {
+    display: flex;
+  }
+
+  &--block &__option {
+    flex: 1;
+    justify-content: center;
+  }
+
+  &__option {
+    @include text-style(medium-bold);
+    @include transition(color);
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mo-space-8);
+    height: var(--mo-segmented-item-h);
+    padding: 0 var(--mo-segmented-item-px);
+    border-radius: var(--mo-segmented-item-radius);
+    color: var(--mo-text-secondary);
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover:not(:has(input:disabled, input:checked)) {
+      background: var(--mo-bg-muted);
+    }
+
+    &:has(input:checked) {
+      color: var(--mo-text-primary);
+    }
+
+    &:has(input:focus-visible) {
+      box-shadow: var(--mo-effect-focus-ring);
+    }
+
+    &:has(input:disabled) {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  // Sem o indicador deslizante, a opção marcada ganha o fundo direto.
+  &:not([data-indicator]) &__option:has(input:checked) {
+    background: var(--mo-bg-surface);
+    box-shadow: var(--mo-effect-shadow-2);
+  }
+
+  // Indicador: fundo que desliza até a opção marcada (posição e largura vêm do componente).
+  &[data-indicator]::before {
+    content: '';
+    position: absolute;
+    top: var(--mo-segmented-control-p);
+    bottom: var(--mo-segmented-control-p);
+    left: 0;
+    width: var(--_w, 0);
+    border-radius: var(--mo-segmented-item-radius);
+    background: var(--mo-bg-surface);
+    box-shadow: var(--mo-effect-shadow-2);
+    transform: translateX(var(--_x, 0));
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform var(--mo-duration-200) var(--mo-ease-out), width var(--mo-duration-200) var(--mo-ease-out);
+    }
+  }
+
+  &__input {
+    @include visually-hidden;
+  }
+
+  &__count {
+    @include text-style(small);
+    color: var(--mo-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &--sm &__option {
+    @include text-style(small-bold);
+    height: var(--mo-size-24);
+    padding: 0 var(--mo-space-8);
+  }
+
+  &--lg &__option {
+    height: var(--mo-size-40);
+    padding: 0 var(--mo-space-24);
+  }
+
+  @include down(mobile) {
+    &__option {
+      height: var(--mo-size-40);
+    }
+  }
+}
+
+// Toggle group: checkboxes nativos com desenho de chip.
+.mo-toggle-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mo-space-8);
+}
+
+.mo-toggle {
+  @include text-style(medium-bold);
+  @include transition(background-color, border-color, color);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mo-chip-gap);
+  height: var(--mo-chip-h);
+  padding: 0 var(--mo-chip-px);
+  border: var(--mo-chip-border) solid var(--mo-border-control);
+  border-radius: var(--mo-chip-radius);
+  background: var(--mo-bg-surface);
+  color: var(--mo-text-primary);
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover:not(:has(input:disabled)) {
+    border-color: var(--mo-border-hover);
+    background: var(--mo-bg-muted);
+  }
+
+  &:has(input:checked) {
+    border-color: var(--mo-border-focus);
+    background: var(--mo-brand-subtle);
+    color: var(--mo-brand-on-subtle);
+  }
+
+  &:has(input:focus-visible) {
+    box-shadow: var(--mo-effect-focus-ring);
+  }
+
+  &:has(input:disabled) {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  &__input {
+    @include visually-hidden;
+  }
+
+  &__count {
+    @include text-style(small);
+    font-variant-numeric: tabular-nums;
+    opacity: 0.8;
+  }
+
+  > svg {
+    width: var(--mo-chip-icon);
+    height: var(--mo-chip-icon);
+  }
+
+  &--sm {
+    @include text-style(small-bold);
+    height: var(--mo-size-24);
+    padding: 0 var(--mo-space-8);
+  }
+
+  &--lg {
+    height: var(--mo-size-48);
+    padding: 0 var(--mo-space-24);
+  }
+
+  &--icon {
+    justify-content: center;
+    width: var(--mo-chip-h);
+    padding: 0;
+  }
+
+  @include down(mobile) {
+    &--sm {
+      height: var(--mo-size-40);
+    }
+  }
+}
+
+// Choice card: <label> em volta de um radio ou checkbox, com título, descrição e mídia.
+.mo-choice-card {
+  @include transition(border-color, background-color, box-shadow);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--mo-space-16);
+  padding: var(--mo-space-16);
+  border: var(--mo-border-w-1) solid var(--mo-border-control);
+  border-radius: var(--mo-radius-16);
+  background: var(--mo-bg-surface);
+  color: var(--mo-text-primary);
+  cursor: pointer;
+
+  &:hover:not(:has(input:disabled)) {
+    border-color: var(--mo-border-hover);
+  }
+
+  &:has(input:checked) {
+    border-color: var(--mo-border-focus);
+    background: var(--mo-brand-subtle);
+    box-shadow: 0 0 0 var(--mo-border-w-1) var(--mo-border-focus);
+  }
+
+  &:has(input:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  > .mo-radio,
+  > .mo-checkbox {
+    margin-top: 2px;
+  }
+
+  &__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--mo-space-4);
+    min-width: 0;
+  }
+
+  &__title {
+    @include text-style(medium-bold);
+  }
+
+  &__description {
+    @include text-style(medium);
+    color: var(--mo-text-secondary);
+  }
+
+  &__media {
+    flex: none;
+    color: var(--mo-text-secondary);
+  }
+}

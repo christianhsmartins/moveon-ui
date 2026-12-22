@@ -1,0 +1,188 @@
+@use '../abstracts' as *;
+
+// Upload: área de soltar com botão + lista dos arquivos com o andamento de cada um.
+.mo-upload {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mo-space-8);
+  min-width: 0;
+  color: var(--mo-text-primary);
+
+  &__area {
+    @include transition(border-color, background-color);
+    display: flex;
+    align-items: center;
+    gap: var(--mo-space-16);
+    padding: var(--mo-space-16) var(--mo-space-24);
+    border: var(--mo-border-w-1-5) dashed var(--mo-border-control);
+    border-radius: var(--mo-radius-16);
+    background: var(--mo-bg-surface);
+
+    &--dragging {
+      border-color: var(--mo-border-focus);
+      border-style: solid;
+      background: var(--mo-brand-subtle);
+    }
+
+    &--error {
+      border-color: var(--mo-feedback-danger-default);
+    }
+
+    &[aria-disabled='true'] {
+      border-color: var(--mo-border-subtle);
+      background: var(--mo-bg-subtle);
+      color: var(--mo-text-disabled);
+    }
+  }
+
+  &__icon {
+    color: var(--mo-text-secondary);
+  }
+
+  &__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__heading {
+    @include text-style(medium-bold);
+  }
+
+  &__rules {
+    @include text-style(small);
+    color: var(--mo-text-secondary);
+  }
+
+  &--stacked &__area {
+    flex-direction: column;
+    padding-block: var(--mo-space-32);
+    text-align: center;
+  }
+
+  &__error {
+    @include text-style(small);
+    color: var(--mo-feedback-danger-on-subtle);
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mo-space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__file {
+    display: flex;
+    align-items: center;
+    gap: var(--mo-space-16);
+    padding: var(--mo-space-8) var(--mo-space-8) var(--mo-space-8) var(--mo-space-16);
+    border: var(--mo-border-w-1) solid var(--mo-border-default);
+    border-radius: var(--mo-radius-16);
+    background: var(--mo-bg-surface);
+
+    &--error {
+      border-color: var(--mo-feedback-danger-default);
+    }
+  }
+
+  &__file-icon {
+    width: var(--mo-size-20);
+    height: var(--mo-size-20);
+    color: var(--mo-text-secondary);
+  }
+
+  &__file--error &__file-icon {
+    color: var(--mo-feedback-danger-default);
+  }
+
+  &__file-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__file-name {
+    @include text-style(medium-bold);
+    @include truncate;
+    display: block;
+  }
+
+  &__file-meta {
+    @include text-style(small);
+    color: var(--mo-text-secondary);
+  }
+
+  &__file--error &__file-meta {
+    color: var(--mo-feedback-danger-on-subtle);
+  }
+
+  &__file-actions {
+    display: flex;
+    flex: none;
+    gap: var(--mo-space-4);
+  }
+
+  @include down(mobile) {
+    &__area {
+      flex-direction: column;
+      align-items: stretch;
+      text-align: center;
+    }
+
+    &__icon {
+      align-self: center;
+    }
+  }
+}
+
+// Phone field: país (select nativo invisível sobre o código) + número na mesma caixa.
+.mo-phone-field {
+  &__country {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    align-self: stretch;
+    margin-inline-start: calc(var(--_px) * -1);
+    padding-inline: var(--_px) var(--mo-space-8);
+    border-inline-end: var(--mo-border-w-1) solid var(--mo-border-default);
+    border-radius: var(--mo-input-field-radius, 12px) 0 0 var(--mo-input-field-radius, 12px);
+
+    &:has(select:focus-visible) {
+      box-shadow: inset 0 0 0 var(--mo-border-w-2) var(--mo-border-focus);
+    }
+  }
+
+  &__dial {
+    @include text-style(medium);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mo-space-4);
+    color: var(--mo-text-primary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  &__select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    opacity: 0;
+    cursor: pointer;
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+}

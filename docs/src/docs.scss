@@ -648,3 +648,50 @@ $mono: mo.token('ff/mono'), ui-monospace, SFMono-Regular, Menlo, Consolas, monos
     color: mo.token('text/secondary');
   }
 }
+
+// Grade do conjunto de ícones.
+.docs-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: var(--mo-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    display: grid;
+    justify-items: center;
+    gap: var(--mo-space-8);
+    padding: var(--mo-space-16) var(--mo-space-8);
+    border: var(--mo-border-w-1) solid var(--mo-border-subtle);
+    border-radius: var(--mo-radius-8);
+    background: var(--mo-bg-surface);
+    color: var(--mo-text-primary);
+  }
+
+  code {
+    font-size: 0.75rem;
+    color: var(--mo-text-secondary);
+  }
+}
+
+// ------------------------------------------------------------------ modelos de tela
+
+// Moldura de uma tela inteira dentro da documentação.
+.docs-screen {
+  border: 1px solid var(--mo-border-subtle);
+  border-radius: mo.token('radius/16');
+  background: var(--mo-bg-canvas);
+  overflow: hidden;
+
+  // A estrutura de página ocupa a janela no app; aqui cabe na moldura.
+  &--page .mo-page {
+    min-height: 28rem;
+  }
+
+  &--page .mo-page__nav {
+    position: static;
+    align-self: stretch;
+    height: auto;
+  }
+}

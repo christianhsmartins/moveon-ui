@@ -1,0 +1,271 @@
+@use '../generated/components/input-field';
+@use '../abstracts' as *;
+
+// Botão dentro do campo (mostrar senha, gerar, limpar, abrir calendário).
+.mo-input__action {
+  @include unstyled-control;
+  @include transition(background-color, color);
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--mo-size-32);
+  height: var(--mo-size-32);
+  margin-inline-end: calc(var(--mo-space-8) * -1);
+  border-radius: var(--mo-radius-9999);
+  color: var(--mo-text-secondary);
+
+  & + & {
+    margin-inline-start: calc(var(--mo-space-4) * -1);
+  }
+
+  @include hover {
+    background: var(--mo-neutral-subtle);
+    color: var(--mo-text-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: var(--mo-effect-focus-ring);
+  }
+
+  &[aria-pressed='true'] {
+    color: var(--mo-text-brand);
+  }
+
+  @include disabled {
+    color: var(--mo-text-disabled);
+    cursor: not-allowed;
+  }
+
+  > svg {
+    width: var(--mo-size-16);
+    height: var(--mo-size-16);
+  }
+}
+
+// Password strength: medidor em segmentos + lista de regras.
+.mo-password-strength {
+  --_tone: var(--mo-text-muted);
+
+  @include text-style(small);
+  display: flex;
+  flex-direction: column;
+  gap: var(--mo-space-8);
+  color: var(--mo-text-secondary);
+
+  @each $tone in danger, warning, info, success {
+    &--#{$tone} {
+      --_tone: var(--mo-feedback-#{$tone}-default);
+      --_tone-text: var(--mo-feedback-#{$tone}-on-subtle);
+    }
+  }
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--mo-space-8);
+  }
+
+  &__level {
+    @include text-style(small-bold);
+    color: var(--_tone-text, var(--mo-text-secondary));
+  }
+
+  &__bar {
+    display: flex;
+    gap: var(--mo-space-4);
+  }
+
+  &__segment {
+    flex: 1;
+    height: var(--mo-size-4);
+    border-radius: var(--mo-radius-9999);
+    background: var(--mo-bg-muted);
+    transition: background-color var(--mo-duration-200) var(--mo-ease-standard);
+
+    &--on {
+      background: var(--_tone);
+    }
+  }
+
+  &__rules {
+    display: grid;
+    gap: var(--mo-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__rule {
+    display: flex;
+    align-items: center;
+    gap: var(--mo-space-8);
+
+    &--met {
+      color: var(--mo-text-primary);
+    }
+  }
+
+  // anel vazio enquanto falta; círculo cheio com o visto quando cumprida
+  &__mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--mo-size-16);
+    height: var(--mo-size-16);
+    border: var(--mo-border-w-1-5) solid var(--mo-border-control);
+    border-radius: 50%;
+
+    > svg {
+      width: var(--mo-size-12);
+      height: var(--mo-size-12);
+    }
+  }
+
+  &__rule--met &__mark {
+    border-color: var(--mo-feedback-success-default);
+    background: var(--mo-feedback-success-default);
+    color: var(--mo-color-white);
+  }
+}
+
+// Multi input: selos dentro da caixa do campo, seguidos do texto.
+.mo-multi-input {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: var(--_h);
+  padding-block: var(--mo-space-4);
+  cursor: text;
+
+  &__list {
+    display: contents;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__input {
+    flex: 1 0 6rem;
+    height: var(--mo-size-24);
+  }
+
+  &--disabled {
+    cursor: not-allowed;
+  }
+}
+
+// Slider sobre <input type="range">. A parte preenchida vai de --_from a --_to.
+.mo-slider {
+  --_thumb: var(--mo-size-20);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--mo-space-8);
+  color: var(--mo-text-primary);
+
+  &__header {
+    @include text-style(medium);
+    display: flex;
+    justify-content: space-between;
+    gap: var(--mo-space-16);
+  }
+
+  &__label {
+    @include text-style(medium-bold);
+  }
+
+  &__value {
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__track {
+    position: relative;
+    height: var(--_thumb);
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      height: var(--mo-size-4);
+      border-radius: var(--mo-radius-9999);
+      transform: translateY(-50%);
+    }
+
+    &::before {
+      inset-inline: 0;
+      background: var(--mo-bg-muted);
+    }
+
+    &::after {
+      inset-inline-start: var(--_from, 0%);
+      width: calc(var(--_to, 0%) - var(--_from, 0%));
+      background: var(--mo-brand-default);
+    }
+
+    > input {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      background: none;
+      appearance: none;
+      cursor: pointer;
+      pointer-events: none; // só a alça recebe o ponteiro, para as duas alças da faixa funcionarem
+
+      @mixin thumb {
+        width: var(--_thumb);
+        height: var(--_thumb);
+        border: var(--mo-border-w-2) solid var(--mo-brand-default);
+        border-radius: 50%;
+        background: var(--mo-bg-surface);
+        box-shadow: var(--mo-effect-shadow-2);
+        appearance: none;
+        cursor: grab;
+        pointer-events: auto;
+      }
+
+      &::-webkit-slider-thumb {
+        @include thumb;
+      }
+
+      &::-moz-range-thumb {
+        @include thumb;
+        box-sizing: border-box;
+      }
+
+      &:focus-visible {
+        outline: none;
+      }
+
+      &:focus-visible::-webkit-slider-thumb {
+        box-shadow: var(--mo-effect-focus-ring);
+      }
+
+      &:focus-visible::-moz-range-thumb {
+        box-shadow: var(--mo-effect-focus-ring);
+      }
+
+      &:disabled {
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  &__limits {
+    @include text-style(small);
+    display: flex;
+    justify-content: space-between;
+    color: var(--mo-text-secondary);
+  }
+
+  &--disabled {
+    opacity: 0.5;
+  }
+
+  @include down(mobile) {
+    --_thumb: var(--mo-size-24);
+  }
+}

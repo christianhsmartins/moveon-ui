@@ -1,0 +1,183 @@
+@use '../abstracts' as *;
+
+// Árvore: role="tree" com itens role="treeitem"; o foco fica no item e o anel é desenhado na linha.
+.mo-tree {
+  --_row: var(--mo-size-40);
+  --_indent: var(--mo-space-24);
+
+  @include text-style(medium);
+  display: grid;
+  margin: 0;
+  padding: 0;
+  color: var(--mo-text-primary);
+  list-style: none;
+
+  &[role='status'] {
+    gap: var(--mo-space-16);
+    padding: var(--mo-space-8);
+  }
+
+  &--sm {
+    --_row: var(--mo-size-32);
+
+    @include text-style(small);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  [role='treeitem'] {
+    outline: none;
+  }
+
+  &__item {
+    @include transition(background);
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--mo-space-8);
+    min-height: var(--_row);
+    padding-inline: calc((var(--_level, 1) - 1) * var(--_indent) + var(--mo-space-4)) var(--mo-space-4);
+    border-radius: var(--mo-radius-8);
+    cursor: pointer;
+
+    @include hover {
+      background: var(--mo-bg-subtle);
+    }
+
+    > svg {
+      flex: none;
+      color: var(--mo-text-secondary);
+    }
+  }
+
+  [role='treeitem']:focus-visible > &__item {
+    outline: var(--mo-border-w-2) solid var(--mo-border-focus);
+    outline-offset: -2px;
+  }
+
+  [role='treeitem'][aria-selected='true'] > &__item {
+    background: var(--mo-brand-subtle);
+    color: var(--mo-brand-on-subtle);
+    font-weight: var(--mo-fw-600);
+  }
+
+  [role='treeitem'][aria-disabled='true'] > &__item {
+    color: var(--mo-text-disabled);
+    cursor: not-allowed;
+  }
+
+  &__chevron {
+    @include transition(transform);
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: var(--mo-size-24);
+    height: var(--mo-size-24);
+    border-radius: var(--mo-radius-4);
+    color: var(--mo-text-secondary);
+
+    > svg {
+      width: var(--mo-size-16);
+      height: var(--mo-size-16);
+    }
+  }
+
+  [role='treeitem'][aria-expanded='true'] > &__item > &__chevron {
+    transform: rotate(90deg);
+  }
+
+  // Caixa de marcação só visual: quem carrega o estado é o aria-checked do item.
+  &__check {
+    position: relative;
+    flex: none;
+    width: var(--mo-size-16);
+    height: var(--mo-size-16);
+    border: var(--mo-border-w-1-5) solid var(--mo-border-control);
+    border-radius: var(--mo-radius-4);
+    background: var(--mo-bg-surface);
+
+    &[data-state='true'],
+    &[data-state='mixed'] {
+      border-color: var(--mo-brand-default);
+      background: var(--mo-brand-default);
+    }
+
+    &[data-state='true']::after {
+      content: '';
+      position: absolute;
+      top: 1px;
+      left: 4px;
+      width: 4px;
+      height: 8px;
+      border: solid var(--mo-text-on-brand);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    &[data-state='mixed']::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 3px;
+      right: 3px;
+      height: 2px;
+      margin-top: -1px;
+      border-radius: 1px;
+      background: var(--mo-text-on-brand);
+    }
+  }
+
+  &__label {
+    @include truncate;
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__meta {
+    @include text-style(small);
+    flex: none;
+    color: var(--mo-text-secondary);
+  }
+
+  &__action {
+    flex: none;
+  }
+
+  &__empty {
+    @include text-style(medium);
+    margin: 0;
+    padding: var(--mo-space-16);
+    color: var(--mo-text-secondary);
+  }
+
+  // Linhas guia: uma régua vertical por grupo, alinhada à seta do pai.
+  &--connectors ul[role='group'] {
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: var(--mo-space-8);
+      left: calc((var(--_depth, 1) - 1) * var(--_indent) + var(--mo-space-16));
+      width: var(--mo-border-w-1);
+      background: var(--mo-border-default);
+    }
+  }
+
+  &--connectors ul[role='group'] ul[role='group'] {
+    --_depth: 2;
+  }
+
+  &--connectors ul[role='group'] ul[role='group'] ul[role='group'] {
+    --_depth: 3;
+  }
+}

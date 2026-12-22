@@ -1,0 +1,258 @@
+@use '../abstracts' as *;
+
+// Complementos da tabela de dados: barra, ordenação, filtro de coluna, seleção, ações, detalhe, colunas presas e estados.
+.mo-table-toolbar {
+  @include text-style(small);
+  color: var(--mo-text-secondary);
+
+  &__filters {
+    flex: 1;
+  }
+
+  &__count,
+  &__updated {
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  &--selection {
+    background: var(--mo-brand-subtle);
+    color: var(--mo-brand-on-subtle);
+  }
+
+  &--selection &__count {
+    @include text-style(medium-bold);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mo-space-8);
+  }
+
+  &__group {
+    display: grid;
+    gap: var(--mo-space-8);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    & + & {
+      margin-top: var(--mo-space-16);
+    }
+
+    > legend {
+      @include text-style(small-bold);
+      margin-bottom: var(--mo-space-8);
+      padding: 0;
+      color: var(--mo-text-primary);
+    }
+  }
+}
+
+.mo-table {
+  caption {
+    caption-side: top;
+  }
+
+  // A primeira célula nomeia a linha: não espreme quando a tabela rola de lado.
+  tbody th {
+    min-width: 12rem;
+    font-weight: var(--mo-fw-500);
+  }
+
+  &__head {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mo-space-4);
+  }
+
+  &__sort > svg {
+    width: var(--mo-size-16);
+    height: var(--mo-size-16);
+    opacity: 0.6;
+  }
+
+  [aria-sort='ascending'] &__sort > svg,
+  [aria-sort='descending'] &__sort > svg {
+    opacity: 1;
+  }
+
+  &__sort-order {
+    @include text-style(small-bold);
+    display: inline-grid;
+    place-items: center;
+    min-width: var(--mo-size-16);
+    height: var(--mo-size-16);
+    border-radius: var(--mo-radius-9999);
+    background: var(--mo-brand-default);
+    color: var(--mo-text-on-brand);
+    font-size: 0.6875rem;
+  }
+
+  &__filter {
+    @include unstyled-control;
+    @include focus-ring;
+    display: inline-grid;
+    place-items: center;
+    width: var(--mo-size-24);
+    height: var(--mo-size-24);
+    border-radius: var(--mo-radius-4);
+    color: inherit;
+    opacity: 0.6;
+
+    > svg {
+      width: var(--mo-size-16);
+      height: var(--mo-size-16);
+    }
+
+    @include hover {
+      opacity: 1;
+    }
+
+    &:focus-visible,
+    &[aria-expanded='true'],
+    &--active {
+      opacity: 1;
+    }
+
+    &--active {
+      background: var(--mo-brand-default);
+      color: var(--mo-text-on-brand);
+    }
+  }
+
+  &__control {
+    width: 1%;
+    padding-inline-end: 0 !important;
+    white-space: nowrap;
+  }
+
+  &__check {
+    display: block;
+    width: var(--mo-size-16);
+    height: var(--mo-size-16);
+    margin: var(--mo-space-4);
+    accent-color: var(--mo-brand-default);
+    cursor: pointer;
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  &__expand > svg {
+    @include transition(transform);
+  }
+
+  &__expand[aria-expanded='true'] > svg {
+    transform: rotate(90deg);
+  }
+
+  &__detail > td {
+    padding: var(--mo-space-16) var(--mo-space-24);
+    background: var(--mo-bg-subtle);
+  }
+
+  tbody tr.mo-table__detail:hover,
+  tbody tr.mo-table__state-row:hover {
+    background: transparent;
+  }
+
+  tbody tr[aria-disabled='true'] {
+    color: var(--mo-text-disabled);
+  }
+
+  &__actions {
+    width: 1%;
+    white-space: nowrap;
+  }
+
+  &__actions-row {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--mo-space-4);
+    width: 100%;
+  }
+
+  &__stack {
+    display: grid;
+    min-width: 0;
+  }
+
+  &__detail-text {
+    @include text-style(small);
+    color: var(--mo-text-secondary);
+  }
+
+  &__person {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mo-space-8);
+  }
+
+  &__progress {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mo-space-8);
+    min-width: 8rem;
+    font-variant-numeric: tabular-nums;
+
+    > progress {
+      flex: 1;
+    }
+  }
+
+  // Colunas presas: ficam sobre as demais quando a tabela rola de lado.
+  &__pin {
+    position: sticky;
+    z-index: 1;
+    background: var(--mo-bg-surface);
+
+    &--edge {
+      box-shadow: inset calc(var(--mo-border-w-1) * -1) 0 0 var(--mo-border-default);
+    }
+
+    &--end {
+      box-shadow: inset var(--mo-border-w-1) 0 0 var(--mo-border-default);
+    }
+  }
+
+  thead &__pin {
+    // O cabeçalho usa um fundo translúcido da marca: a base opaca fica por baixo.
+    background: linear-gradient(var(--mo-brand-subtle), var(--mo-brand-subtle)), var(--mo-bg-surface);
+  }
+
+  &__state {
+    @include text-style(medium);
+    display: grid;
+    justify-items: center;
+    gap: var(--mo-space-8);
+    padding: var(--mo-space-48) var(--mo-space-16);
+    color: var(--mo-text-secondary);
+    text-align: center;
+
+    > strong {
+      @include text-style(large-bold);
+      color: var(--mo-text-primary);
+    }
+
+    > svg {
+      color: var(--mo-text-muted);
+    }
+  }
+
+  &__state-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--mo-space-8);
+
+    &:empty {
+      display: none;
+    }
+  }
+}

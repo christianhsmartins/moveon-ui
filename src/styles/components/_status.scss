@@ -1,0 +1,207 @@
+@use '../abstracts' as *;
+
+// Status: ponto colorido + texto. O texto é obrigatório; a forma do ponto dá um segundo sinal além da cor.
+.mo-status {
+  --_color: var(--mo-text-muted);
+  --_dot: var(--mo-size-8);
+
+  @include text-style(medium);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mo-space-8);
+  color: var(--mo-text-primary);
+
+  @each $tone in success, warning, danger, info {
+    &--#{$tone} {
+      --_color: var(--mo-feedback-#{$tone}-default);
+    }
+  }
+
+  &__dot {
+    position: relative;
+    flex: none;
+    width: var(--_dot);
+    height: var(--_dot);
+    border-radius: 50%;
+    background: var(--_color);
+  }
+
+  &--ring &__dot {
+    border: var(--mo-border-w-2) solid var(--_color);
+    background: transparent;
+  }
+
+  &--square &__dot {
+    border-radius: var(--mo-radius-2);
+  }
+
+  &--diamond &__dot {
+    border-radius: var(--mo-radius-2);
+    transform: rotate(45deg);
+  }
+
+  &--sm {
+    @include text-style(small);
+    --_dot: 6px;
+    gap: var(--mo-space-4);
+  }
+
+  &--dot-only &__label {
+    @include visually-hidden;
+  }
+
+  &[aria-disabled='true'] {
+    --_color: var(--mo-text-disabled);
+    color: var(--mo-text-disabled);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &--pulse &__dot::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: var(--_color);
+      animation: mo-status-pulse 1.6s var(--mo-ease-out) infinite;
+    }
+  }
+}
+
+@keyframes mo-status-pulse {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(2.75);
+  }
+}
+
+// Counter: quantidade pequena, sempre com fundo cheio para ser vista de longe.
+.mo-counter {
+  --_bg: var(--mo-neutral-default);
+  --_fg: var(--mo-text-inverse);
+
+  @include text-style(small-bold);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--mo-size-20);
+  height: var(--mo-size-20);
+  padding: 0 6px;
+  border-radius: var(--mo-radius-9999);
+  background: var(--_bg);
+  color: var(--_fg);
+  font-variant-numeric: tabular-nums;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &--brand {
+    --_bg: var(--mo-brand-default);
+    --_fg: var(--mo-text-on-brand);
+  }
+
+  // Fundo fixo nos dois temas: o passo mais escuro de cada cor mantém o texto branco em AA.
+  @each $tone, $step in (info: 600, success: 700, danger: 600) {
+    &--#{$tone} {
+      --_bg: var(--mo-color-feedback-#{$tone}-#{$step});
+      --_fg: var(--mo-color-white);
+    }
+  }
+
+  // Amarelo pede texto escuro para passar em AA.
+  &--warning {
+    --_bg: var(--mo-feedback-warning-default);
+    --_fg: var(--mo-color-neutral-900);
+  }
+
+  &--sm {
+    min-width: var(--mo-size-16);
+    height: var(--mo-size-16);
+    padding: 0 var(--mo-space-4);
+    font-size: 0.6875rem;
+  }
+
+  &--dot {
+    min-width: 0;
+    width: var(--mo-size-8);
+    height: var(--mo-size-8);
+    padding: 0;
+  }
+
+  &--floating {
+    position: absolute;
+    top: 0;
+    inset-inline-end: 0;
+    box-shadow: 0 0 0 var(--mo-border-w-2) var(--mo-bg-surface);
+    transform: translate(35%, -35%);
+  }
+}
+
+.mo-counter-anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+// Tecla ou atalho.
+.mo-kbd {
+  @include text-style(small);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--mo-size-20);
+  height: var(--mo-size-20);
+  padding: 0 var(--mo-space-4);
+  border: var(--mo-border-w-1) solid var(--mo-border-default);
+  border-bottom-width: var(--mo-border-w-2);
+  border-radius: var(--mo-radius-4);
+  background: var(--mo-bg-subtle);
+  color: var(--mo-text-secondary);
+  font-family: var(--mo-ff-mono);
+}
+
+// Separator: <hr> ou <div role="separator"> com rótulo.
+.mo-separator {
+  flex: none;
+  align-self: stretch;
+  margin: 0;
+  border: 0;
+  border-top: var(--mo-border-w-1) solid var(--mo-border-default);
+  color: var(--mo-text-muted);
+
+  &--spaced {
+    margin-block: var(--mo-space-16);
+  }
+
+  &--vertical {
+    width: 0;
+    min-height: var(--mo-size-16);
+    border-top: 0;
+    border-inline-start: var(--mo-border-w-1) solid var(--mo-border-default);
+  }
+
+  &--vertical#{&}--spaced {
+    margin-block: 0;
+    margin-inline: var(--mo-space-16);
+  }
+
+  &--label {
+    @include text-style(small);
+    display: flex;
+    align-items: center;
+    gap: var(--mo-space-16);
+    border: 0;
+
+    &::before,
+    &::after {
+      content: '';
+      flex: 1;
+      border-top: var(--mo-border-w-1) solid var(--mo-border-default);
+    }
+  }
+}

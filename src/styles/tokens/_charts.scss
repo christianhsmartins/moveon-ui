@@ -1,0 +1,41 @@
+// Cores de série para gráficos e partes de um meter.
+// O arquivo de design ainda não tem paleta de dados. A ordem abaixo começa no violeta da marca e segue por matizes
+// conferidos em par vizinho (separação para daltonismo, piso de visão normal e faixa de luminosidade), nos dois temas.
+// A ordem é o que garante a separação: atribua as cores na sequência, nunca em ciclo. Passou de 7 séries, junte em "Outros".
+// No tema claro, as séries 2 a 5 têm menos de 3:1 sobre o fundo: por isso todo gráfico traz legenda e a visão em tabela.
+// As cores de status (sucesso, alerta, erro) ficam fora da paleta de séries.
+:root,
+[data-theme='light'] {
+  --mo-chart-1: #7b55fa;
+  --mo-chart-2: #f47230;
+  --mo-chart-3: #00b894;
+  --mo-chart-4: #f2a600;
+  --mo-chart-5: #ee7fac;
+  --mo-chart-6: #008a17;
+  --mo-chart-7: #257de0;
+  --mo-chart-8: var(--mo-chart-other);
+  --mo-chart-other: var(--mo-color-neutral-500);
+  --mo-chart-track: var(--mo-bg-muted);
+  --mo-chart-grid: var(--mo-border-default);
+}
+
+@mixin dark {
+  --mo-chart-1: #9473ff;
+  --mo-chart-2: #e76624;
+  --mo-chart-3: #00a888;
+  --mo-chart-4: #d28e05;
+  --mo-chart-5: #e24d8b;
+  --mo-chart-6: #0aac23;
+  --mo-chart-7: #338ced;
+  --mo-chart-other: var(--mo-color-neutral-600);
+}
+
+[data-theme='dark'] {
+  @include dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme='auto'] {
+    @include dark;
+  }
+}

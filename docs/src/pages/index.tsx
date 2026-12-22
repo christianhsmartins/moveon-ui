@@ -1,45 +1,41 @@
 // Registro das páginas: a ordem aqui é a ordem do menu lateral.
 import { CardGrid, CardLink, CodeBlock } from '../ui';
 import { acoes } from './components/acoes';
+import { blocos } from './components/blocos';
 import { conteudo } from './components/conteudo';
+import { conteudoDados } from './components/conteudo-dados';
 import { feedback } from './components/feedback';
+import { feedbackAvisos } from './components/feedback-avisos';
 import { formularios } from './components/formularios';
+import { formulariosCampos } from './components/formularios-campos';
+import { graficos, iconsPage } from './components/graficos';
 import { ia } from './components/ia';
 import { navegacao } from './components/navegacao';
+import { navegacaoFluxo } from './components/navegacao-fluxo';
 import { fundamentos } from './foundations';
+import { modelos } from './modelos';
 import { guias } from './guides';
 import { section, tableSection, type Category, type SectionSpec } from './model';
 
 const ROADMAP: [string, string][] = [
-  ['Calendar, date picker e time picker', 'Formulários'],
-  ['Combobox', 'Formulários'],
-  ['Slider', 'Formulários'],
   ['Rating', 'Formulários'],
-  ['File upload', 'Formulários'],
   ['Rich text editor', 'Formulários'],
-  ['Stepper', 'Navegação'],
-  ['Header e footer', 'Navegação'],
-  ['Command palette', 'Ações'],
-  ['Popover', 'Feedback'],
   ['Drawer', 'Feedback'],
-  ['Notification (painel)', 'Feedback'],
-  ['Agenda', 'Conteúdo'],
-  ['Timeline', 'Conteúdo'],
-  ['Tree', 'Conteúdo'],
-  ['Carousel', 'Conteúdo'],
   ['Hero', 'Conteúdo'],
-  ['Conjunto de ícones', 'Fundamentos'],
 ];
 
 export const categories: Category[] = [
   { slug: 'guias', title: 'Guias', description: 'Instalação, temas, comportamento e tokens.', icon: 'book', unit: ['guia', 'guias'], pages: guias },
-  { slug: 'fundamentos', title: 'Fundamentos', description: 'Cores, tipografia, espaçamento, raio, elevação, movimento e layout.', icon: 'sun', unit: ['página', 'páginas'], pages: fundamentos },
+  { slug: 'fundamentos', title: 'Fundamentos', description: 'Cores, tipografia, espaçamento, raio, elevação, movimento e layout.', icon: 'sun', unit: ['página', 'páginas'], pages: [...fundamentos, iconsPage] },
   { slug: 'acoes', title: 'Ações', description: 'Componentes que disparam ações ou levam a outro lugar.', icon: 'bolt', unit: ['componente', 'componentes'], pages: acoes },
-  { slug: 'formularios', title: 'Formulários', description: 'Campos de texto, seleção, checkbox, radio e switch.', icon: 'pencil', unit: ['componente', 'componentes'], pages: formularios },
-  { slug: 'navegacao', title: 'Navegação', description: 'Navbar, breadcrumb, abas e paginação.', icon: 'sitemap', unit: ['componente', 'componentes'], pages: navegacao },
-  { slug: 'conteudo', title: 'Conteúdo', description: 'Seções, cards, listas, tabelas, status e avatar.', icon: 'file', unit: ['componente', 'componentes'], pages: conteudo },
-  { slug: 'feedback', title: 'Feedback', description: 'Avisos, diálogos, progresso, carregamento e estados vazios.', icon: 'bell', unit: ['componente', 'componentes'], pages: feedback },
+  { slug: 'formularios', title: 'Formulários', description: 'Campos de texto, seleção, data, hora, arquivo, senha, máscara e filtros.', icon: 'pencil', unit: ['componente', 'componentes'], pages: [...formularios, ...formulariosCampos] },
+  { slug: 'navegacao', title: 'Navegação', description: 'Navbar, cabeçalhos, breadcrumb, abas, etapas e paginação.', icon: 'sitemap', unit: ['componente', 'componentes'], pages: [...navegacao, ...navegacaoFluxo] },
+  { slug: 'conteudo', title: 'Conteúdo', description: 'Seções, cards, listas, tabelas, árvore, números e status.', icon: 'file', unit: ['componente', 'componentes'], pages: [...conteudo, ...conteudoDados] },
+  { slug: 'graficos', title: 'Gráficos', description: 'Barras, linhas, donut, ranking e legenda, com tabela e teclado.', icon: 'palette', unit: ['componente', 'componentes'], pages: graficos },
+  { slug: 'feedback', title: 'Feedback', description: 'Avisos, diálogos, painéis flutuantes, progresso, carregamento e estados vazios.', icon: 'bell', unit: ['componente', 'componentes'], pages: [...feedback, ...feedbackAvisos] },
+  { slug: 'blocos', title: 'Blocos', description: 'Peças maiores, prontas para uma tarefa: atividade, conversa, quadro, calendário, agenda, ajuda, vitrine, editor e markdown.', icon: 'layers', unit: ['bloco', 'blocos'], pages: blocos },
   { slug: 'ia', title: 'IA', description: 'O campo de pergunta e a conversa com o assistente.', icon: 'spark', unit: ['componente', 'componentes'], pages: ia },
+  { slug: 'modelos', title: 'Modelos de tela', description: 'A estrutura de página e as telas prontas: listagem, detalhe, formulário, painel, quadro, agenda, atendimento, ajuda, vitrine e login.', icon: 'layout', unit: ['página', 'páginas'], pages: modelos },
   {
     slug: 'roadmap',
     title: 'Roadmap',

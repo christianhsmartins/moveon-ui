@@ -1,0 +1,131 @@
+@use '../abstracts' as *;
+
+// Description list: <dl> com um <div> por par (<dt> + <dd>).
+.mo-dl {
+  @include text-style(medium);
+  display: grid;
+  gap: var(--mo-space-8);
+  margin: 0;
+
+  > div {
+    display: grid;
+    grid-template-columns: minmax(8rem, 1fr) 2fr;
+    gap: var(--mo-space-16);
+    padding-block: var(--mo-space-8);
+    border-bottom: var(--mo-border-w-1) solid var(--mo-border-subtle);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  dt {
+    color: var(--mo-text-secondary);
+  }
+
+  dd {
+    min-width: 0;
+    margin: 0;
+    color: var(--mo-text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  &--stacked > div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  &--stacked dt {
+    @include text-style(small);
+  }
+
+  @include down(mobile) {
+    > div {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+    dt {
+      @include text-style(small);
+    }
+  }
+}
+
+// Timeline: <ol> de eventos, o mais recente em cima.
+.mo-timeline {
+  --_marker: var(--mo-size-24);
+
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    --_color: var(--mo-border-control);
+
+    position: relative;
+    display: flex;
+    gap: var(--mo-space-16);
+    padding-bottom: var(--mo-space-24);
+
+    @each $tone in success, warning, danger, info {
+      &--#{$tone} {
+        --_color: var(--mo-feedback-#{$tone}-default);
+      }
+    }
+
+    // linha até o próximo evento
+    &:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      top: var(--_marker);
+      bottom: 0;
+      inset-inline-start: calc(var(--_marker) / 2 - 1px);
+      width: var(--mo-border-w-2);
+      background: var(--mo-border-default);
+    }
+
+    &:last-child {
+      padding-bottom: 0;
+    }
+  }
+
+  &__marker {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--_marker);
+    height: var(--_marker);
+    border: var(--mo-border-w-2) solid var(--_color);
+    border-radius: 50%;
+    background: var(--mo-bg-surface);
+    color: var(--_color);
+
+    > svg {
+      width: var(--mo-size-12);
+      height: var(--mo-size-12);
+    }
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__title {
+    @include text-style(medium-bold);
+  }
+
+  &__time {
+    @include text-style(small);
+    color: var(--mo-text-secondary);
+  }
+
+  &__description {
+    @include text-style(medium);
+    margin-top: var(--mo-space-4);
+    color: var(--mo-text-secondary);
+  }
+}

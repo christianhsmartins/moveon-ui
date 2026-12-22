@@ -112,3 +112,30 @@ $text-styles: display-large, display-medium, display-small, h1, h2, h3, large, l
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/// Painel flutuante (dropdown, popover, calendário): vidro, borda fina e sombra, em position: fixed.
+/// A posição vem do hook useFloating; com o atributo popover, o painel sobe para a camada do topo.
+@mixin floating-panel {
+  @include glass(lg);
+  position: fixed;
+  inset: auto;
+  z-index: var(--mo-z-1060);
+  margin: 0;
+  border: var(--mo-border-w-1) solid var(--mo-glass-stroke);
+  border-radius: var(--mo-radius-16);
+  background: var(--mo-glass-fill-strong);
+  color: var(--mo-text-primary);
+
+  &[hidden] {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity var(--mo-duration-150) var(--mo-ease-out), transform var(--mo-duration-150) var(--mo-ease-out);
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+}

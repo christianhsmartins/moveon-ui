@@ -1,0 +1,83 @@
+@use '../abstracts' as *;
+
+// Barra de filtros com layout fixo: campos em grade, ações no fim.
+.mo-filters {
+  display: grid;
+  gap: var(--mo-space-8);
+
+  &__fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    align-items: end;
+    gap: var(--mo-space-16);
+  }
+
+  &__switch {
+    min-height: var(--mo-size-40);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mo-space-8);
+  }
+
+  &__count {
+    @include text-style(small);
+    margin: 0;
+    color: var(--mo-text-secondary);
+  }
+}
+
+// Busca e filtros em uma linha, com um chip por filtro em uso.
+.mo-filter-bar {
+  display: grid;
+  gap: var(--mo-space-8);
+  min-width: 0;
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mo-space-8);
+  }
+
+  &__search {
+    flex: 1 1 14rem;
+    max-width: 24rem;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mo-space-8);
+    margin-inline-start: auto;
+  }
+
+  &__panel {
+    @include floating-panel;
+    display: grid;
+    gap: var(--mo-space-16);
+    width: min(20rem, calc(100vw - var(--mo-space-32)));
+    padding: var(--mo-space-16);
+    box-shadow: var(--mo-effect-elevation-floating);
+    overflow-y: auto;
+  }
+
+  &__panel-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--mo-space-8);
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mo-space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}

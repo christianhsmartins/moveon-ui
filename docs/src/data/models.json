@@ -1,0 +1,256 @@
+{
+ "listagem": {
+  "when": [
+   "Muitos itens do mesmo tipo, que a pessoa busca, filtra, compara e abre (cada linha leva ao modelo detalhe).",
+   "Em cards: poucos itens por página, quando a pessoa reconhece o item pelo visual (situação, uso) mais do que por colunas."
+  ],
+  "avoid": [
+   "A pessoa confere itens um a um sem sair da lista: use o modelo listagem com painel.",
+   "Itens que passam por etapas: use o modelo quadro.",
+   "Ofertas para comparar e contratar: use o modelo vitrine."
+  ],
+  "states": [
+   "Sem dados: nenhuma linha e nenhuma busca ou filtro: texto que leva a criar o primeiro item.",
+   "Nada encontrado: busca ou filtro sem resultado: a barra da tabela continua à vista para a pessoa mudar a busca."
+  ]
+ },
+ "detalhe": {
+  "when": [
+   "A pessoa abriu um item da listagem e precisa ver e agir sobre ele.",
+   "O recurso tem assuntos separados (visão geral, backups, monitoramento): cada um vira uma aba."
+  ],
+  "avoid": [
+   "Editar muitos campos de uma vez: use o modelo formulário.",
+   "Conferir itens um a um sem sair da lista: use o modelo listagem com painel."
+  ],
+  "states": [
+   "Carregando o recurso: o HeaderContent mostra o caminho e o título genérico; o conteúdo, Skeleton no desenho da visão geral.",
+   "Erro ou recurso que não existe (404): EmptyState com o motivo, \"Tentar de novo\" e o link de volta para a lista.",
+   "Sem acesso ao recurso: EmptyState de sem acesso, sem abas nem ações."
+  ]
+ },
+ "formulario": {
+  "when": [
+   "Criar ou editar um recurso com vários campos.",
+   "Pedido com valor: o resumo fica fixo ao lado (Content--aside) e soma o preço enquanto a pessoa escolhe."
+  ],
+  "avoid": [
+   "Muitos passos com dependência entre eles: use stepper dentro de uma seção (assistente).",
+   "Um ou dois campos: use um Dialog.",
+   "Preferências da conta, salvas por grupo: use o modelo configurações."
+  ],
+  "states": [
+   "Carregando as opções (produtos, regiões, tamanhos) ou o recurso da edição: Skeleton no desenho das seções.",
+   "Sem acesso: EmptyState de sem acesso no lugar do formulário.",
+   "Erro ao carregar: EmptyState de erro com \"Tentar de novo\".",
+   "Enviando: o botão principal com `loading`; os campos continuam visíveis.",
+   "Validação: o erro aparece depois que a pessoa sai do campo ou tenta enviar, e o foco vai para o primeiro campo com erro."
+  ]
+ },
+ "painel": {
+  "when": [
+   "Visão geral para acompanhar números e tendências do período (página inicial do produto ou do contrato).",
+   "Ao vivo: acompanhar uma medida que muda a cada segundo (CPU, requisições, fila)."
+  ],
+  "avoid": [
+   "A pessoa precisa achar um item específico: use o modelo listagem.",
+   "Um recurso só, com assuntos separados: use o modelo detalhe."
+  ],
+  "states": [
+   "Sem acesso: EmptyState de sem acesso no lugar do conteúdo; o período continua no HeaderContent.",
+   "Sem dados (contrato novo): números zerados, gráficos com a mensagem de sem dados, cotas zeradas e \"Nenhum aviso\".",
+   "Ao vivo sem conexão: a página espera o histórico; se ele falhar, \"Tentar de novo\" refaz o histórico e a conexão."
+  ]
+ },
+ "configuracoes": {
+  "when": [
+   "Muitas preferências que se dividem em grupos (conta, avisos, segurança).",
+   "A pessoa muda uma coisa de cada vez e quer saber o que foi salvo."
+  ],
+  "avoid": [
+   "Poucas opções: uma seção só, sem abas.",
+   "Grupos que são páginas grandes: use abas-link no HeaderContent (como no modelo detalhe).",
+   "Criar um recurso: use o modelo formulário."
+  ],
+  "states": [
+   "Carregando: Skeleton dentro da seção, sem as abas.",
+   "Sem acesso (conta gerenciada pela empresa): EmptyState de sem acesso.",
+   "Erro ao carregar: EmptyState de erro com \"Tentar de novo\".",
+   "Senha atual que não confere (400): o erro volta para o campo, não para um toast."
+  ]
+ },
+ "assistente": {
+  "when": [
+   "Criar um recurso quando cada etapa depende da anterior (o produto decide os tamanhos) ou o formulário inteiro tem campos demais para uma tela.",
+   "Contratação com revisão: a pessoa confere o resumo e o total antes de confirmar."
+  ],
+  "avoid": [
+   "Poucos campos sem dependência: use o modelo formulário, com tudo numa tela.",
+   "Fluxo curto dentro de outra tela: use o Dialog com variant=\"wizard\".",
+   "Editar um recurso que já existe: use a edição do modelo formulário; etapas atrapalham quem quer mudar um campo só."
+  ],
+  "states": [
+   "Carregando as opções: Skeleton na seção da primeira etapa.",
+   "Sem acesso (sem permissão de criar): EmptyState de sem acesso.",
+   "Erro ao carregar: EmptyState de erro com \"Tentar de novo\".",
+   "Etapa com erro: as mensagens aparecem depois de Continuar, o foco vai para o primeiro campo com erro e a etapa não avança.",
+   "Criando: o botão Criar com `loading`. Nome repetido (409) volta para a primeira etapa com o erro no campo; outra falha vira Alert na revisão, com os dados mantidos."
+  ]
+ },
+ "primeiro-uso": {
+  "when": [
+   "Configuração inicial em poucos passos que a pessoa faz em telas diferentes, no ritmo dela."
+  ],
+  "avoid": [
+   "A conta já tem uso: use o modelo painel; o checklist pode ficar num canto até ser fechado.",
+   "Passos que dependem um do outro e precisam ser feitos de uma vez: use o modelo assistente.",
+   "Novidade de uma versão: use Announcement ou o Dialog com variant=\"media\"."
+  ],
+  "states": [
+   "Carregando: Skeleton nas duas seções de cima.",
+   "Sem acesso (perfil ainda não liberado): EmptyState de sem acesso dizendo quem libera.",
+   "Erro: EmptyState de erro com \"Tentar de novo\".",
+   "Conta nova sem nenhum passo feito: a lista abre no primeiro; com todos feitos, o checklist troca o título por \"Tudo pronto\".",
+   "Lista fechada: a seção mostra só \"Mostrar de novo\"."
+  ]
+ },
+ "erro": {
+  "when": [
+   "A página inteira não pode abrir: endereço que não existe (404), perfil sem acesso (403) ou serviço fora do ar (500).",
+   "A pessoa precisa de um caminho para sair: voltar ao início, pedir acesso, tentar de novo ou abrir um chamado."
+  ],
+  "avoid": [
+   "Erro de um campo ou de um envio: mensagem no campo ou Alert no formulário.",
+   "Antes do login: use o modelo login, no layout público."
+  ],
+  "states": []
+ },
+ "login": {
+  "when": [
+   "Entrar no produto, recuperar o acesso ou criar a senha pelo link do e-mail: telas sem navbar, antes de a pessoa ter sessão."
+  ],
+  "avoid": [
+   "A pessoa já entrou: use o modelo formulário, dentro do layout do app.",
+   "Confirmar a senha no meio de uma tarefa: use um Dialog.",
+   "Trocar a senha de quem já entrou: use o grupo Segurança do modelo configurações."
+  ],
+  "states": [
+   "Entrando: o botão Entrar com `loading`; os campos continuam visíveis.",
+   "Erro ao entrar (401) ou sem acesso ao produto (403): Alert com o motivo e o que fazer.",
+   "Conferindo o link de criar senha: Skeleton no lugar do formulário.",
+   "Link vencido ou já usado: EmptyState de erro com \"Pedir um link novo\".",
+   "Senha criada: a tela troca o formulário pela confirmação com o link para entrar."
+  ]
+ },
+ "listagem-painel": {
+  "when": [
+   "A pessoa confere vários itens em sequência (chamados, aprovações, usuários) e volta para a lista a cada um."
+  ],
+  "avoid": [
+   "O item tem muitas abas ou um formulário longo: leve para a página dele (modelo detalhe).",
+   "A lista cabe inteira na tela e não precisa de painel: use o modelo listagem."
+  ],
+  "states": [
+   "Nada encontrado: busca ou filtro sem resultado: a barra da tabela continua à vista para a pessoa mudar a busca."
+  ]
+ },
+ "quadro": {
+  "when": [
+   "O item tem uma etapa (status, fase) e mudar de etapa é a ação principal da tela.",
+   "A pessoa precisa ver o volume de cada etapa de uma vez: o que está parado, o que passou do limite combinado."
+  ],
+  "avoid": [
+   "São muitos itens por etapa ou a pessoa compara colunas de dados: use o modelo listagem com painel, com filtro por situação.",
+   "A etapa só muda por um processo do sistema e ninguém move nada: uma lista com status resolve."
+  ],
+  "states": [
+   "Carregando: o Board recebe `loading` e desenha cartões de carregamento em cada coluna.",
+   "Sem dados: nenhum item e nenhum filtro: EmptyState no lugar do quadro, com a ação de criar o primeiro. Colunas vazias lado a lado não dizem nada.",
+   "Nada encontrado: busca ou filtro sem resultado: o quadro continua, cada coluna com o `emptyText`, e a barra de filtros fica à vista.",
+   "Erro: EmptyState de erro no lugar do quadro, com \"Tentar de novo\".",
+   "Sem acesso: EmptyState de sem acesso no lugar do quadro."
+  ]
+ },
+ "calendario": {
+  "when": [
+   "Os itens têm data e a pessoa pensa neles pelo dia do mês: janelas de manutenção, vencimentos, visitas.",
+   "A pessoa agenda escolhendo o dia no próprio calendário."
+  ],
+  "avoid": [
+   "A pessoa compara vários recursos ao mesmo tempo (o que cada ambiente tem na semana): use o modelo agenda.",
+   "São dezenas de eventos por dia ou a pessoa filtra e ordena: use o modelo listagem com painel, com filtro de período."
+  ],
+  "states": [
+   "Carregando: o EventCalendar recebe `loading` enquanto a busca do mês não volta. O mês continua à mostra.",
+   "Sem dados: mês sem evento: o calendário continua, para a pessoa trocar de mês ou agendar. A visão em lista mostra o texto de vazio.",
+   "Erro: Alert de erro acima do calendário, com \"Tentar de novo\". O calendário fica, para a pessoa poder trocar de mês.",
+   "Sem acesso: EmptyState de sem acesso no lugar do calendário."
+  ]
+ },
+ "agenda": {
+  "when": [
+   "Vários recursos (ambientes, equipes, salas) com itens que têm começo e fim, e a pessoa compara um com o outro.",
+   "A pessoa procura um horário livre de um recurso para agendar."
+  ],
+  "avoid": [
+   "Um recurso só, ou a pessoa pensa pelo dia do mês: use o modelo calendário.",
+   "O que importa é a etapa do item e não o horário: use o modelo quadro."
+  ],
+  "states": [
+   "Carregando: o Schedule recebe `loading` enquanto a busca do período não volta. As linhas dos recursos continuam à mostra.",
+   "Sem dados: período sem nada marcado: a agenda continua com a linha de cada recurso, para a pessoa trocar de período ou escolher um horário livre. O `emptyText` aparece quando não há nenhum recurso.",
+   "Erro: Alert de erro acima da agenda, com \"Tentar de novo\". A agenda fica, para a pessoa poder trocar de período.",
+   "Sem acesso: EmptyState de sem acesso no lugar da agenda."
+  ]
+ },
+ "atendimento": {
+  "when": [
+   "Um item com uma conversa (chamado, solicitação, aprovação com comentários) e dados de apoio que a pessoa consulta enquanto responde.",
+   "Quem atende escreve respostas e notas internas e encerra o item pela mesma tela."
+  ],
+  "avoid": [
+   "A pessoa só confere os itens, sem responder: use o modelo listagem com painel.",
+   "O item não tem conversa, só campos e abas: use o modelo detalhe."
+  ],
+  "states": [
+   "Carregando: a conversa recebe `loading` e os dados ao lado mostram Skeleton. O título é o genérico até o chamado chegar.",
+   "Sem dados: chamado sem mensagem: a conversa mostra o texto de vazio e o campo de resposta já fica pronto.",
+   "Erro ao abrir: EmptyState de erro no lugar da conversa e dos dados, com \"Tentar de novo\" e o link de volta.",
+   "Sem acesso: EmptyState de sem acesso no lugar da conversa e dos dados, com o link de volta."
+  ]
+ },
+ "central-de-ajuda": {
+  "when": [
+   "Base de artigos que a pessoa consulta antes de abrir um chamado: ajuda do produto, perguntas frequentes, guias de um módulo."
+  ],
+  "avoid": [
+   "A pessoa conversa com o atendimento sobre um chamado: use o modelo atendimento.",
+   "Uma dúvida só, ao lado de um campo ou de uma ação: use tooltip, popover ou o texto de ajuda do campo.",
+   "Documentação técnica com menu de capítulos: é outra estrutura, com navegação lateral."
+  ],
+  "states": [
+   "Carregando: Skeleton nos cards de assunto e na lista de artigos. No artigo, Skeleton no lugar do texto.",
+   "Sem dados: nenhum artigo publicado: EmptyState no lugar dos assuntos. A busca continua. No artigo, a lista de relacionados some.",
+   "Busca sem resultado ou com falha: o HelpSearch desenha os dois (`results` vazio e `error`), com a saída de abrir chamado.",
+   "Erro: EmptyState de erro no lugar da página, com \"Tentar de novo\" e \"Abrir chamado\". No artigo, com o link de volta.",
+   "Sem acesso: EmptyState de sem acesso no lugar da página. No artigo, com o link de volta."
+  ]
+ },
+ "vitrine": {
+  "when": [
+   "Cada oferta tem página própria, com o que ela é, o preço e o caminho para contratar."
+  ],
+  "avoid": [
+   "A pessoa confere ou administra itens que já tem, com colunas para comparar: use o modelo listagem.",
+   "Escolher um plano entre três ou quatro, numa decisão só: use a tabela de planos com Price e o billing toggle.",
+   "Um item com dados e abas, sem compra: use o modelo detalhe."
+  ],
+  "states": [
+   "Carregando: seis OfferCard com `offer` null desenham o card de carregamento. Na oferta, Skeleton no texto e na contratação.",
+   "Sem dados: nenhuma oferta para o contrato: EmptyState de sem dados. Na oferta, a lista de relacionadas some.",
+   "Nada encontrado: busca ou filtro sem resultado: EmptyState de nada encontrado com \"Limpar filtros\".",
+   "Erro: EmptyState de erro com \"Tentar de novo\". Na oferta, também o link de volta para a loja.",
+   "Sem acesso: EmptyState de sem acesso. Na oferta, com o link de volta para a loja."
+  ]
+ }
+}

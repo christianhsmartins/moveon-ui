@@ -1,0 +1,179 @@
+@use '../generated/components/dropdown';
+@use '../generated/components/dropdown-menu';
+@use '../generated/components/dropdown-item';
+@use '../abstracts' as *;
+
+// Dropdown: combobox + listbox. O gatilho usa a caixa do .mo-input.
+.mo-dropdown {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mo-space-8);
+  min-width: 0;
+
+  &__label {
+    @include text-style(medium-bold);
+    color: var(--mo-text-primary);
+  }
+
+  &__control {
+    position: relative;
+    display: flex;
+  }
+
+  &__trigger {
+    justify-content: space-between;
+    text-align: start;
+    cursor: pointer;
+
+    &[aria-expanded='true'] {
+      --_border: var(--mo-border-focus);
+    }
+
+    &[aria-expanded='true'] .mo-dropdown__chevron {
+      transform: rotate(180deg);
+    }
+  }
+
+  &__chevron {
+    @include transition(transform);
+  }
+
+  &__value {
+    @include truncate;
+    flex: 1;
+
+    &--empty {
+      color: var(--mo-text-muted);
+    }
+  }
+
+  &__inline-label {
+    color: var(--mo-text-secondary);
+  }
+
+  // o limpar fica por cima do campo, antes da seta
+  &__clear {
+    position: absolute;
+    top: 50%;
+    inset-inline-end: var(--mo-space-40);
+    margin: 0;
+    transform: translateY(-50%);
+  }
+
+  &__control:has(&__clear) &__trigger {
+    padding-inline-end: var(--mo-space-16);
+  }
+
+  &__control:has(&__clear) &__value {
+    padding-inline-end: var(--mo-space-32);
+  }
+
+  &--inline {
+    display: inline-flex;
+  }
+
+  &__menu {
+    @include floating-panel;
+    display: flex;
+    border-width: var(--mo-dropdown-menu-border);
+    border-radius: var(--mo-dropdown-menu-radius);
+    flex-direction: column;
+    width: max-content;
+    min-width: 12rem;
+    max-width: min(24rem, calc(100vw - var(--mo-space-16)));
+    max-height: 20rem;
+    padding: var(--mo-dropdown-menu-py) var(--mo-dropdown-menu-px);
+    overflow: hidden;
+  }
+
+  &__search {
+    flex: none;
+    margin-bottom: var(--mo-space-4);
+  }
+
+  &__list {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  &__group {
+    @include text-style(small-bold);
+    padding: var(--mo-space-8) var(--mo-dropdown-item-px) var(--mo-space-4);
+    color: var(--mo-text-secondary);
+  }
+
+  &__option {
+    @include text-style(medium);
+    display: flex;
+    align-items: center;
+    gap: var(--mo-dropdown-item-gap);
+    min-height: var(--mo-size-40);
+    padding: var(--mo-dropdown-item-py) var(--mo-dropdown-item-px);
+    border-radius: var(--mo-dropdown-item-radius);
+    cursor: pointer;
+
+    &--active {
+      background: var(--mo-neutral-subtle);
+    }
+
+    &[aria-selected='true'] {
+      color: var(--mo-brand-on-subtle);
+      font-weight: var(--mo-fw-600);
+    }
+
+    &[aria-disabled='true'] {
+      color: var(--mo-text-disabled);
+      cursor: not-allowed;
+    }
+  }
+
+  &__box {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--mo-size-16);
+    height: var(--mo-size-16);
+    border: var(--mo-border-w-1-5) solid var(--mo-border-control);
+    border-radius: var(--mo-radius-4);
+    background: var(--mo-bg-surface);
+
+    > svg {
+      width: var(--mo-size-12);
+      height: var(--mo-size-12);
+    }
+  }
+
+  &__option[aria-selected='true'] &__box {
+    border-color: var(--mo-brand-default);
+    background: var(--mo-brand-default);
+    color: var(--mo-text-on-brand);
+  }
+
+  &__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__description {
+    @include text-style(small);
+    color: var(--mo-text-secondary);
+    font-weight: var(--mo-fw-400);
+  }
+
+  &__check {
+    flex: none;
+  }
+
+  &__empty {
+    @include text-style(medium);
+    padding: var(--mo-space-16);
+    color: var(--mo-text-secondary);
+    text-align: center;
+  }
+}

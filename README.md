@@ -16,9 +16,13 @@ npm install
 npm run docs        # abre em http://localhost:5173
 ```
 
-A documentação tem um menu lateral por categoria (Guias, Fundamentos, Ações, Formulários, Navegação, Conteúdo, Feedback, IA e Roadmap), busca (`Ctrl K`) e troca de tema. `?theme=dark` abre direto no escuro.
+A documentação tem um menu lateral por categoria (Guias, Fundamentos, Ações, Formulários, Navegação, Conteúdo, Gráficos, Feedback, Blocos, IA, Modelos de tela e Roadmap), busca (`Ctrl K`) e troca de tema. `?theme=dark` abre direto no escuro.
 
-Cada componente tem a própria página, sempre na mesma ordem: Exemplo, Anatomia, variações, Em uso, Propriedades, Classes, Tokens, Uso, Acessibilidade e Relacionados. Todo exemplo traz o código em HTML e em React, com botão de copiar.
+Cada componente tem a própria página, sempre na mesma ordem: Exemplo, Anatomia, variações, Em uso, Propriedades, Classes, Tokens, Uso, Faça e não faça, Boas práticas, Escrita, Acessibilidade, Teclado, Leitor de tela, Checklist e Relacionados. Todo exemplo traz o código em HTML e em React, com botão de copiar.
+
+- **Blocos** são peças maiores, prontas para uma tarefa: atividade, conversa, quadro, calendário de eventos, agenda, busca da ajuda, card de oferta, editor de código e markdown.
+- **Modelos de tela** mostram a estrutura de página e 16 telas montadas com os componentes (listagem, detalhe, formulário, painel, configurações, assistente, primeiro uso, erro, login, listagem com painel, quadro, calendário, agenda, atendimento, central de ajuda e vitrine). Cada modelo traz a tela funcionando, o código, quando usar, as partes e os estados.
+- As **regras de uso, de escrita e de acessibilidade** de cada página ficam em `docs/src/data/rules.json`, e as dos modelos em `docs/src/data/models.json`.
 
 O que pode ficar desatualizado é gerado do código, não escrito à mão:
 
@@ -26,7 +30,7 @@ O que pode ficar desatualizado é gerado do código, não escrito à mão:
 - **Classes, estados e tokens** vêm do CSS compilado de `src/styles/components`.
 - **O código dos exemplos** é gerado a partir do próprio exemplo renderizado na página.
 
-Para adicionar uma página de componente, inclua um `componentPage({...})` no arquivo da categoria em `docs/src/pages/components/`.
+Para adicionar uma página de componente, inclua um `componentPage({...})` no arquivo da categoria em `docs/src/pages/components/`. Um modelo de tela é um arquivo em `docs/src/pages/telas/` e um `modelPage({...})` em `docs/src/pages/modelos.tsx`: o código mostrado na página é o próprio arquivo da tela.
 
 ## Usar no app
 
@@ -128,7 +132,8 @@ scripts/           gerador de tokens, checagens (contraste, variáveis), build d
 src/styles/        Sass: abstracts (mixins), tokens, base e components
 src/react/         componentes finos e hooks de comportamento
 docs/              documentação (Vite), roda em localhost
-  src/pages/       conteúdo: guias, fundamentos e uma página por componente
+  src/pages/       conteúdo: guias, fundamentos, uma página por componente e os modelos de tela (telas/)
+  src/data/        regras de uso e de acessibilidade de cada página
   src/generated/   propriedades, classes e tokens lidos do código (gerado, fora do git)
 ```
 
@@ -198,4 +203,14 @@ Para testar no app antes de publicar: `npm run build && npm pack` e instale o `.
 
 ## O que ainda não está aqui
 
-Do Figma, ficaram para as próximas entregas: Calendar, date e time picker, Stepper, Agenda, Notification (painel), Popover, Drawer, Combobox, Command palette, Slider, Rating, File upload, Rich text editor, Tree, Timeline, Carousel, Header e footer, Hero e o conjunto de ícones.
+Ficaram para as próximas entregas: Drawer, Rating, Rich text editor e Hero.
+
+Limites conhecidos do que já existe:
+
+- **Ícones**: o conjunto de `Icon` é provisório, em traço. Troque pelo conjunto oficial quando ele existir no Figma.
+- **Gráficos**: a paleta de séries (`--mo-chart-1` a `--mo-chart-7`) foi escolhida no código e conferida para daltonismo e contraste; ainda não existe no Figma. Não há atualização em tempo real, zoom nem escala de tempo.
+- **Tabela de dados**: sem redimensionar coluna.
+- **Árvore**: sem arrastar para mover; para reordenar, use a lista reordenável.
+- **Editor de código**: sem realce de sintaxe.
+- **Markdown**: um subconjunto do GFM (títulos, listas, tarefas, tabelas, código, citações e avisos). HTML dentro do texto não é interpretado.
+- Os testes de navegador (todas as páginas sem erro, axe nos dois temas, teclado e largura de celular) ainda rodam à mão, fora do repositório.

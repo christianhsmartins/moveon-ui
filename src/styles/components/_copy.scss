@@ -1,0 +1,90 @@
+@use '../abstracts' as *;
+
+// Copy text: valor em <code> + botão de copiar.
+.mo-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mo-space-4);
+  max-width: 100%;
+  min-width: 0;
+
+  &__value {
+    @include text-style(code);
+    @include truncate;
+    padding: 0 var(--mo-space-8);
+    border-radius: var(--mo-radius-8);
+    background: var(--mo-bg-subtle);
+    color: var(--mo-text-primary);
+    user-select: all;
+  }
+
+  &__button {
+    @include unstyled-control;
+    @include focus-ring;
+    @include transition(background-color, color);
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: var(--mo-size-32);
+    height: var(--mo-size-32);
+    border-radius: var(--mo-radius-9999);
+    color: var(--mo-text-secondary);
+
+    @include hover {
+      background: var(--mo-neutral-subtle);
+      color: var(--mo-text-primary);
+    }
+
+    @include down(mobile) {
+      width: var(--mo-size-40);
+      height: var(--mo-size-40);
+    }
+  }
+
+  &--field {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--mo-space-4) var(--mo-space-4) var(--mo-space-4) var(--mo-space-16);
+    border: var(--mo-border-w-1) solid var(--mo-border-control);
+    border-radius: 12px;
+    background: var(--mo-bg-surface);
+  }
+
+  &--field &__value {
+    padding: 0;
+    background: none;
+  }
+}
+
+// Code block: <pre><code> com cabeçalho de linguagem e copiar.
+.mo-code {
+  overflow: hidden;
+  border: var(--mo-border-w-1) solid var(--mo-border-default);
+  border-radius: var(--mo-radius-16);
+  background: var(--mo-bg-subtle);
+  color: var(--mo-text-primary);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mo-space-8);
+    padding: var(--mo-space-4) var(--mo-space-8) var(--mo-space-4) var(--mo-space-16);
+    border-bottom: var(--mo-border-w-1) solid var(--mo-border-default);
+  }
+
+  &__language {
+    @include text-style(small-bold);
+    color: var(--mo-text-secondary);
+    text-transform: uppercase;
+  }
+
+  &__pre {
+    @include text-style(code);
+    @include focus-ring;
+    margin: 0;
+    padding: var(--mo-space-16);
+    overflow-x: auto;
+    tab-size: 2;
+  }
+}

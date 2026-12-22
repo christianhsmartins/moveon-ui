@@ -1,0 +1,142 @@
+@use '../abstracts' as *;
+
+// Prose: texto corrido que vem pronto (Markdown, ajuda, notas de versão), sem classe em cada elemento.
+.mo-prose {
+  @include text-style(large);
+  max-width: 44rem;
+  color: var(--mo-text-primary);
+
+  &--full {
+    max-width: none;
+  }
+
+  > * + * {
+    margin-top: var(--mo-space-16);
+  }
+
+  h1 {
+    @include text-style(display-small);
+  }
+
+  h2 {
+    @include text-style(h1);
+  }
+
+  h3 {
+    @include text-style(h2);
+  }
+
+  h4 {
+    @include text-style(h3);
+  }
+
+  :is(h1, h2, h3, h4) {
+    margin-top: var(--mo-space-32);
+    margin-bottom: 0;
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+
+  p,
+  ul,
+  ol,
+  blockquote,
+  pre,
+  figure {
+    margin-bottom: 0;
+  }
+
+  ul,
+  ol {
+    padding-inline-start: var(--mo-space-24);
+
+    li + li {
+      margin-top: var(--mo-space-4);
+    }
+
+    li::marker {
+      color: var(--mo-text-muted);
+    }
+  }
+
+  a {
+    color: var(--mo-text-brand);
+    font-weight: var(--mo-fw-600);
+    text-underline-offset: 0.2em;
+
+    &:focus-visible {
+      outline: 2px solid transparent;
+      border-radius: var(--mo-radius-4);
+      box-shadow: var(--mo-effect-focus-ring);
+    }
+  }
+
+  blockquote {
+    margin-inline: 0;
+    padding-inline-start: var(--mo-space-16);
+    border-inline-start: var(--mo-border-w-4) solid var(--mo-brand-subtle-hover);
+    color: var(--mo-text-secondary);
+  }
+
+  :not(pre) > code {
+    @include text-style(code);
+    padding: 0 var(--mo-space-4);
+    border-radius: var(--mo-radius-4);
+    background: var(--mo-bg-subtle);
+  }
+
+  pre {
+    @include text-style(code);
+    padding: var(--mo-space-16);
+    overflow-x: auto;
+    border-radius: var(--mo-radius-16);
+    background: var(--mo-bg-subtle);
+  }
+
+  hr {
+    border: 0;
+    border-top: var(--mo-border-w-1) solid var(--mo-border-default);
+  }
+
+  img {
+    height: auto;
+    border-radius: var(--mo-radius-16);
+  }
+
+  table {
+    @include text-style(medium);
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: var(--mo-space-8) var(--mo-space-16);
+    border-bottom: var(--mo-border-w-1) solid var(--mo-border-default);
+    text-align: start;
+  }
+
+  th {
+    @include text-style(small-bold);
+    color: var(--mo-text-secondary);
+  }
+
+  &--sm {
+    @include text-style(medium);
+
+    h1 {
+      @include text-style(h1);
+    }
+
+    h2 {
+      @include text-style(h2);
+    }
+
+    h3,
+    h4 {
+      @include text-style(h3);
+    }
+  }
+}

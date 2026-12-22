@@ -1,0 +1,272 @@
+@use '../abstracts' as *;
+
+// ---------------------------------------------------------------- Editor de código
+// Um <textarea> com a coluna de números ao lado; no modo diff, uma tabela com as duas versões.
+.mo-code-editor {
+  --_line: 1.5rem;
+
+  display: grid;
+  border: var(--mo-border-w-1) solid var(--mo-border-control);
+  border-radius: var(--mo-radius-16);
+  background: var(--mo-bg-surface);
+  color: var(--mo-text-primary);
+  overflow: hidden;
+
+  &:focus-within {
+    border-color: var(--mo-border-focus);
+    box-shadow: var(--mo-effect-focus-ring);
+  }
+
+  &--invalid {
+    border-color: var(--mo-feedback-danger-default);
+  }
+
+  &__header,
+  &__footer {
+    @include text-style(small);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mo-space-8);
+    padding: var(--mo-space-4) var(--mo-space-8) var(--mo-space-4) var(--mo-space-16);
+    background: var(--mo-bg-subtle);
+    color: var(--mo-text-secondary);
+  }
+
+  &__header {
+    border-bottom: var(--mo-border-w-1) solid var(--mo-border-default);
+  }
+
+  &__footer {
+    min-height: var(--mo-size-32);
+    padding-inline-end: var(--mo-space-16);
+    border-top: var(--mo-border-w-1) solid var(--mo-border-default);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__language {
+    @include text-style(small-bold);
+    text-transform: uppercase;
+  }
+
+  &__error {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mo-space-4);
+    color: var(--mo-feedback-danger-on-subtle);
+  }
+
+  &__body {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    height: calc(var(--mo-code-editor-rows, 10) * var(--_line) + var(--mo-space-16) * 2);
+  }
+
+  &__gutter,
+  &__input,
+  &__diff {
+    @include text-style(code);
+    line-height: var(--_line);
+  }
+
+  &__gutter {
+    display: grid;
+    align-content: start;
+    min-width: var(--mo-size-48);
+    padding: var(--mo-space-16) var(--mo-space-8);
+    border-inline-end: var(--mo-border-w-1) solid var(--mo-border-subtle);
+    color: var(--mo-text-muted);
+    text-align: end;
+    overflow: hidden;
+    user-select: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__line--current {
+    color: var(--mo-text-primary);
+  }
+
+  &__input {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: var(--mo-space-16);
+    border: 0;
+    outline: 0;
+    background: none;
+    color: inherit;
+    resize: none;
+    tab-size: 2;
+    white-space: pre;
+    overflow: auto;
+  }
+
+  &__scroll {
+    max-height: 28rem;
+    overflow: auto;
+
+    &:focus-visible {
+      outline: 2px solid var(--mo-border-focus);
+      outline-offset: -2px;
+    }
+  }
+
+  &__diff {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+
+    td {
+      padding: 0 var(--mo-space-8);
+      vertical-align: top;
+    }
+  }
+
+  // Com table-layout fixo, a largura das colunas de número vem do <col>.
+  &__col-number {
+    width: var(--mo-size-48);
+  }
+
+  &__number {
+    color: var(--mo-text-muted);
+    text-align: end;
+    user-select: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__cell {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+
+    &--removed {
+      background: var(--mo-feedback-danger-subtle);
+      color: var(--mo-feedback-danger-on-subtle);
+    }
+
+    &--added {
+      background: var(--mo-feedback-success-subtle);
+      color: var(--mo-feedback-success-on-subtle);
+    }
+  }
+
+  &__sign {
+    display: inline-block;
+    width: var(--mo-size-16);
+    font-weight: var(--mo-fw-600);
+    user-select: none;
+  }
+}
+
+// ---------------------------------------------------------------- Markdown
+// O texto usa .mo-prose; aqui ficam a âncora dos títulos, as tarefas e a moldura de arquivo.
+.mo-markdown {
+  min-width: 0;
+  color: var(--mo-text-primary);
+
+  &__body {
+    display: grid;
+    gap: var(--mo-space-16);
+    max-width: none;
+
+    > * {
+      margin-block: 0;
+      min-width: 0;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--mo-radius-8);
+    }
+  }
+
+  &__heading {
+    display: flex;
+    align-items: center;
+    gap: var(--mo-space-8);
+    scroll-margin-top: var(--mo-space-80);
+  }
+
+  &__anchor {
+    @include focus-ring;
+    @include transition(opacity);
+    display: inline-grid;
+    place-items: center;
+    width: var(--mo-size-24);
+    height: var(--mo-size-24);
+    border-radius: var(--mo-radius-4);
+    color: var(--mo-text-muted);
+    opacity: 0;
+
+    &:focus-visible {
+      opacity: 1;
+    }
+  }
+
+  &__heading:hover &__anchor {
+    opacity: 1;
+  }
+
+  &__tasks {
+    padding-inline-start: 0;
+    list-style: none;
+  }
+
+  &__task label {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--mo-space-8);
+  }
+
+  &__meta {
+    width: auto;
+
+    th {
+      color: var(--mo-text-secondary);
+      text-align: start;
+    }
+  }
+
+  &__state {
+    @include text-style(small);
+    display: flex;
+    align-items: center;
+    gap: var(--mo-space-8);
+    color: var(--mo-text-secondary);
+  }
+
+  // Moldura de arquivo: nome, abas Visualizar e Código, copiar e baixar.
+  &--file {
+    border: var(--mo-border-w-1) solid var(--mo-border-default);
+    border-radius: var(--mo-radius-16);
+    background: var(--mo-bg-surface);
+    overflow: hidden;
+
+    .mo-tabs__panel {
+      padding: var(--mo-space-24);
+    }
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--mo-space-8) var(--mo-space-16);
+    padding: var(--mo-space-8) var(--mo-space-16);
+    border-bottom: var(--mo-border-w-1) solid var(--mo-border-default);
+    background: var(--mo-bg-subtle);
+  }
+
+  &__file {
+    @include text-style(small-bold);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mo-space-8);
+  }
+
+  &__actions {
+    display: flex;
+    gap: var(--mo-space-4);
+    margin-inline-start: auto;
+  }
+}
