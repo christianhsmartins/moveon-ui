@@ -1,0 +1,651 @@
+@use '../abstracts' as *;
+
+// Stepper: etapas em linha ou em coluna. Estado pelo modificador da etapa; a atual tem aria-current="step".
+.mo-stepper {
+  --_marker: var(--mo-size-32);
+  --_line: var(--mo-border-default);
+  --_done: var(--mo-brand-default);
+
+  @include text-style(medium);
+  color: var(--mo-text-primary);
+
+  > ol {
+    display: flex;
+    gap: var(--mo-space-8);
+    margin: 0;
+    padding: var(--mo-space-4);
+    overflow-x: auto;
+    list-style: none;
+
+    &:focus-visible {
+      outline: var(--mo-border-w-2) solid var(--mo-border-focus);
+      outline-offset: 2px;
+      border-radius: var(--mo-radius-8);
+    }
+  }
+
+  &__step {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    align-items: flex-start;
+    gap: var(--mo-space-8);
+    min-width: max-content;
+
+    // Linha até a próxima etapa.
+    &:not(:last-child)::after {
+      content: '';
+      flex: 1 1 var(--mo-space-24);
+      align-self: flex-start;
+      min-width: var(--mo-space-24);
+      height: var(--mo-border-w-2);
+      margin-top: calc(var(--_marker) / 2 - 1px);
+      border-radius: var(--mo-radius-9999);
+      background: var(--_line);
+    }
+
+    &--complete::after {
+      background: var(--_done);
+    }
+  }
+
+  &__marker {
+    @include text-style(small-bold);
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: var(--_marker);
+    height: var(--_marker);
+    border: var(--mo-border-w-2) solid var(--_line);
+    border-radius: 50%;
+    background: var(--mo-bg-surface);
+    color: var(--mo-text-secondary);
+
+    > svg {
+      width: var(--mo-size-16);
+      height: var(--mo-size-16);
+    }
+  }
+
+  &__step--complete &__marker {
+    border-color: var(--_done);
+    background: var(--_done);
+    color: var(--mo-text-on-brand);
+  }
+
+  &__step--current &__marker {
+    border-color: var(--_done);
+    color: var(--mo-text-brand);
+    box-shadow: 0 0 0 var(--mo-border-w-3) var(--mo-brand-subtle);
+  }
+
+  &__step--error &__marker {
+    border-color: var(--mo-feedback-danger-default);
+    background: var(--mo-feedback-danger-subtle);
+    color: var(--mo-feedback-danger-on-subtle);
+  }
+
+  // Etapa indisponível continua legível: o estado também está no texto oculto.
+  &__step--disabled &__text > strong {
+    color: var(--mo-text-muted);
+    font-weight: var(--mo-fw-400);
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: var(--_marker);
+
+    > strong {
+      font-weight: var(--mo-fw-600);
+    }
+
+    > button {
+      @include unstyled-control;
+      @include focus-ring;
+      border-radius: var(--mo-radius-4);
+      color: var(--mo-text-brand);
+      font: inherit;
+      font-weight: var(--mo-fw-600);
+      text-align: start;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  &__step--upcoming &__text > strong {
+    color: var(--mo-text-secondary);
+    font-weight: var(--mo-fw-500);
+  }
+
+  &__description {
+    @include text-style(small);
+    margin: 0;
+    color: var(--mo-text-secondary);
+  }
+
+  &--marker-dot {
+    --_marker: var(--mo-size-16);
+  }
+
+  &--vertical {
+    > ol {
+      flex-direction: column;
+      gap: 0;
+      overflow: visible;
+    }
+
+    .mo-stepper__step {
+      min-width: 0;
+      padding-bottom: var(--mo-space-24);
+
+      &:last-child {
+        padding-bottom: 0;
+      }
+
+      &:not(:last-child)::after {
+        position: absolute;
+        top: calc(var(--_marker) + var(--mo-space-4));
+        bottom: var(--mo-space-4);
+        left: calc(var(--_marker) / 2 - 1px);
+        width: var(--mo-border-w-2);
+        min-width: 0;
+        height: auto;
+        margin: 0;
+      }
+    }
+  }
+
+  // Barras: uma por etapa, com o texto "Etapa 2 de 4" abaixo.
+  &__segments,
+  &__dots {
+    display: flex;
+    gap: var(--mo-space-4);
+  }
+
+  &--segments {
+    display: grid;
+    gap: var(--mo-space-8);
+  }
+
+  &__segment {
+    flex: 1;
+    height: var(--mo-size-4);
+    border-radius: var(--mo-radius-9999);
+    background: var(--_line);
+
+    &--done,
+    &--current {
+      background: var(--_done);
+    }
+
+    &--error {
+      background: var(--mo-feedback-danger-default);
+    }
+  }
+
+  &__dots {
+    gap: var(--mo-space-8);
+  }
+
+  &__dot {
+    width: var(--mo-size-8);
+    height: var(--mo-size-8);
+    border-radius: 50%;
+    background: var(--_line);
+
+    &--done {
+      background: var(--_done);
+    }
+
+    &--current {
+      width: var(--mo-size-24);
+      border-radius: var(--mo-radius-9999);
+      background: var(--_done);
+    }
+
+    &--error {
+      background: var(--mo-feedback-danger-default);
+    }
+  }
+
+  &--ring {
+    display: flex;
+    align-items: center;
+    gap: var(--mo-space-16);
+  }
+
+  &__ring {
+    @include text-style(small-bold);
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--mo-size-56);
+    height: var(--mo-size-56);
+
+    > svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      fill: none;
+      stroke-width: 4;
+      stroke-linecap: round;
+    }
+
+    &-track {
+      stroke: var(--_line);
+    }
+
+    &-value {
+      @include transition(stroke-dashoffset);
+      stroke: var(--_done);
+    }
+  }
+}
+
+// Checklist de primeiros passos: progresso no topo, etapas em <details>.
+.mo-checklist {
+  display: grid;
+  gap: var(--mo-space-16);
+  padding: var(--mo-space-24);
+  border: var(--mo-border-w-1) solid var(--mo-border-subtle);
+  border-radius: var(--mo-radius-16);
+  background: var(--mo-bg-surface);
+  color: var(--mo-text-primary);
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mo-space-8);
+  }
+
+  &__title {
+    @include text-style(large-bold);
+    flex: 1;
+    margin: 0;
+  }
+
+  &__count {
+    @include text-style(small);
+    color: var(--mo-text-secondary);
+  }
+
+  &__list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__step + &__step {
+    border-top: var(--mo-border-w-1) solid var(--mo-border-subtle);
+  }
+
+  &__summary {
+    @include text-style(medium-bold);
+    @include focus-ring;
+    display: flex;
+    align-items: center;
+    gap: var(--mo-space-8);
+    padding: var(--mo-space-8) var(--mo-space-4);
+    border-radius: var(--mo-radius-8);
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  &__mark {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: var(--mo-size-20);
+    height: var(--mo-size-20);
+    border: var(--mo-border-w-2) solid var(--mo-border-control);
+    border-radius: 50%;
+    color: var(--mo-text-on-brand);
+
+    > svg {
+      width: var(--mo-size-12);
+      height: var(--mo-size-12);
+    }
+  }
+
+  &__step--done &__mark {
+    border-color: var(--mo-color-feedback-success-700);
+    background: var(--mo-color-feedback-success-700);
+  }
+
+  &__step--done &__step-title {
+    color: var(--mo-text-secondary);
+    text-decoration: line-through;
+  }
+
+  &__step-title {
+    flex: 1;
+  }
+
+  &__chevron {
+    @include transition(transform);
+    color: var(--mo-text-secondary);
+  }
+
+  details[open] > &__summary &__chevron {
+    transform: rotate(180deg);
+  }
+
+  &__body {
+    @include text-style(medium);
+    display: grid;
+    justify-items: start;
+    gap: var(--mo-space-8);
+    padding: 0 var(--mo-space-4) var(--mo-space-16) var(--mo-space-32);
+    color: var(--mo-text-secondary);
+
+    > p {
+      margin: 0;
+    }
+  }
+}
+
+// "Nesta página": a seção visível tem aria-current="true".
+.mo-summary {
+  @include text-style(small);
+  display: grid;
+  gap: var(--mo-space-8);
+
+  &__title {
+    @include text-style(small-bold);
+    margin: 0;
+    color: var(--mo-text-primary);
+  }
+
+  &__list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    border-inline-start: var(--mo-border-w-1) solid var(--mo-border-subtle);
+    list-style: none;
+
+    &--sub {
+      border: 0;
+      padding-inline-start: var(--mo-space-16);
+    }
+  }
+
+  &__link {
+    @include focus-ring;
+    @include transition(color, border-color);
+    display: block;
+    margin-inline-start: calc(var(--mo-border-w-1) * -1);
+    padding: var(--mo-space-4) var(--mo-space-16);
+    border-inline-start: var(--mo-border-w-2) solid transparent;
+    color: var(--mo-text-secondary);
+    text-decoration: none;
+
+    @include hover {
+      color: var(--mo-text-primary);
+    }
+
+    &[aria-current='true'] {
+      border-color: var(--mo-brand-default);
+      color: var(--mo-text-brand);
+      font-weight: var(--mo-fw-600);
+    }
+  }
+}
+
+// Carrossel: um slide por vez, controles abaixo.
+.mo-slides {
+  display: grid;
+  gap: var(--mo-space-16);
+
+  &__viewport {
+    overflow: hidden;
+    border-radius: var(--mo-radius-16);
+  }
+
+  &__slide {
+    &[hidden] {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: mo-slides-in var(--mo-duration-300) var(--mo-ease-out);
+    }
+  }
+
+  &__controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--mo-space-16);
+  }
+
+  &__dots {
+    display: flex;
+    align-items: center;
+    gap: var(--mo-space-4);
+  }
+
+  // Área de toque de 24px com a bolinha desenhada dentro.
+  &__dot {
+    @include unstyled-control;
+    @include focus-ring;
+    display: inline-grid;
+    place-items: center;
+    width: var(--mo-size-24);
+    height: var(--mo-size-24);
+    border-radius: 50%;
+
+    &::before {
+      @include transition(width, background);
+      content: '';
+      width: var(--mo-size-8);
+      height: var(--mo-size-8);
+      border-radius: var(--mo-radius-9999);
+      background: var(--mo-border-control);
+    }
+
+    &[aria-current='true']::before {
+      width: var(--mo-size-20);
+      background: var(--mo-brand-default);
+    }
+  }
+}
+
+@keyframes mo-slides-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--mo-space-16));
+  }
+}
+
+// Níveis recolhidos do caminho.
+.mo-breadcrumb__more {
+  @include unstyled-control;
+  @include focus-ring;
+  min-width: var(--mo-size-24);
+  min-height: var(--mo-size-24);
+  padding: 0 var(--mo-space-4);
+  border-radius: var(--mo-radius-4);
+  color: inherit;
+
+  @include hover {
+    background: var(--mo-bg-muted);
+    color: var(--mo-text-primary);
+  }
+}
+
+.mo-breadcrumb a > svg {
+  display: block;
+  width: var(--mo-size-16);
+  height: var(--mo-size-16);
+}
+
+// Paginação completa: resumo, itens por página e navegação.
+.mo-pagination-bar {
+  @include text-style(medium);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mo-space-16);
+  color: var(--mo-text-secondary);
+
+  &__summary,
+  &__end {
+    margin: 0;
+  }
+
+  &__summary {
+    flex: 1 1 auto;
+  }
+
+  &__size {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mo-space-8);
+
+    > select {
+      width: auto;
+    }
+  }
+}
+
+.mo-pagination__status {
+  @include text-style(medium);
+  padding: 0 var(--mo-space-8);
+  color: var(--mo-text-primary);
+  white-space: nowrap;
+}
+
+.mo-pagination__gap {
+  min-width: var(--mo-size-24);
+  color: var(--mo-text-muted);
+  text-align: center;
+}
+
+// Topo do conteúdo de cada página.
+.mo-header-content {
+  display: grid;
+  gap: var(--mo-space-16);
+  color: var(--mo-text-primary);
+
+  &__main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--mo-space-16);
+  }
+
+  &__text {
+    display: grid;
+    flex: 1 1 20rem;
+    gap: var(--mo-space-8);
+    min-width: 0;
+  }
+
+  &__heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mo-space-8) var(--mo-space-16);
+  }
+
+  &__title {
+    @include text-style(h1);
+    margin: 0;
+  }
+
+  &__tags,
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mo-space-8);
+  }
+
+  &__description {
+    @include text-style(large);
+    max-width: 72ch;
+    margin: 0;
+    color: var(--mo-text-secondary);
+  }
+
+  &__details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mo-space-16) var(--mo-space-32);
+    margin: 0;
+
+    > div {
+      display: grid;
+      gap: var(--mo-space-4);
+    }
+
+    dt {
+      @include text-style(small);
+      color: var(--mo-text-secondary);
+    }
+
+    dd {
+      @include text-style(medium-bold);
+      margin: 0;
+    }
+  }
+
+  &__tabs {
+    margin-bottom: calc(var(--mo-space-8) * -1);
+  }
+}
+
+// Barra superior global do app.
+.mo-header {
+  @include glass(md);
+  position: sticky;
+  top: 0;
+  z-index: var(--mo-z-1020);
+  display: flex;
+  align-items: center;
+  gap: var(--mo-space-16);
+  min-height: var(--mo-size-64);
+  padding: var(--mo-space-8) var(--mo-space-24);
+  border-bottom: var(--mo-border-w-1) solid var(--mo-glass-stroke);
+  background: var(--mo-glass-fill);
+  color: var(--mo-text-primary);
+
+  &__start,
+  &__center,
+  &__end {
+    display: flex;
+    align-items: center;
+    gap: var(--mo-space-8);
+    min-width: 0;
+  }
+
+  &__center {
+    flex: 1;
+    justify-content: center;
+  }
+
+  &__end {
+    margin-inline-start: auto;
+  }
+
+  @include down(mobile) {
+    padding-inline: var(--mo-space-16);
+
+    &__center {
+      display: none;
+    }
+  }
+}

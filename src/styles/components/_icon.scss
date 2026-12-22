@@ -1,0 +1,15 @@
+// Ícone de traço. Sem tamanho, acompanha o texto ao redor.
+.mo-icon {
+  display: inline-block;
+  flex: none;
+  width: max(1em, var(--mo-size-16));
+  height: max(1em, var(--mo-size-16));
+  vertical-align: middle;
+
+  @each $size in 12, 16, 20, 24, 32 {
+    &--#{$size} {
+      width: var(--mo-size-#{$size});
+      height: var(--mo-size-#{$size});
+    }
+  }
+}

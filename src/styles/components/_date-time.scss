@@ -1,0 +1,199 @@
+@use '../abstracts' as *;
+
+// Calendar: mês em grade (role="grid"), um botão por dia.
+.mo-calendar {
+  --_day: var(--mo-size-40);
+
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--mo-space-8);
+  color: var(--mo-text-primary);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mo-space-8);
+  }
+
+  &__title {
+    @include text-style(medium-bold);
+    text-transform: capitalize;
+  }
+
+  &__grid {
+    border-collapse: collapse;
+
+    th {
+      @include text-style(small-bold);
+      width: var(--_day);
+      height: var(--mo-size-32);
+      color: var(--mo-text-secondary);
+      text-transform: uppercase;
+    }
+
+    td {
+      padding: 0;
+    }
+  }
+
+  &__day {
+    @include unstyled-control;
+    @include text-style(medium);
+    display: grid;
+    place-items: center;
+    width: var(--_day);
+    height: var(--_day);
+    border-radius: var(--mo-radius-9999);
+    font-variant-numeric: tabular-nums;
+
+    &:hover:not([aria-disabled='true'], &--selected) {
+      background: var(--mo-neutral-subtle);
+    }
+
+    &:focus-visible {
+      outline: 2px solid transparent;
+      box-shadow: var(--mo-effect-focus-ring);
+    }
+
+    &--outside {
+      color: var(--mo-text-muted);
+    }
+
+    // hoje: contorno, além do aria-current
+    &[aria-current='date'] {
+      box-shadow: inset 0 0 0 var(--mo-border-w-1-5) var(--mo-border-focus);
+      font-weight: var(--mo-fw-600);
+    }
+
+    &--in-range {
+      border-radius: 0;
+      background: var(--mo-brand-subtle);
+      color: var(--mo-brand-on-subtle);
+    }
+
+    &--selected {
+      background: var(--mo-brand-default);
+      color: var(--mo-text-on-brand);
+      font-weight: var(--mo-fw-600);
+    }
+
+    &[aria-disabled='true'] {
+      color: var(--mo-text-disabled);
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
+  }
+
+  @include down(mobile) {
+    --_day: var(--mo-size-48);
+  }
+
+  @media (max-width: 400px) {
+    --_day: var(--mo-size-40);
+  }
+}
+
+// Date field e time field: caixa do .mo-input com botão que abre o painel.
+.mo-date-field,
+.mo-time-field {
+  display: flex;
+  min-width: 0;
+
+  &__panel {
+    @include floating-panel;
+    display: flex;
+    gap: var(--mo-space-16);
+    padding: var(--mo-space-16);
+  }
+}
+
+.mo-date-field__presets {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--mo-space-4);
+  padding-inline-end: var(--mo-space-16);
+  border-inline-end: var(--mo-border-w-1) solid var(--mo-border-default);
+
+  > .mo-button {
+    justify-content: flex-start;
+  }
+}
+
+@include down(mobile) {
+  .mo-date-field__panel {
+    flex-direction: column;
+  }
+
+  .mo-date-field__presets {
+    flex-flow: row wrap;
+    padding: 0 0 var(--mo-space-8);
+    border-inline-end: 0;
+    border-bottom: var(--mo-border-w-1) solid var(--mo-border-default);
+  }
+}
+
+.mo-time-field {
+  &__panel {
+    flex-direction: column;
+    gap: var(--mo-space-8);
+  }
+
+  &__columns {
+    display: flex;
+    gap: var(--mo-space-8);
+  }
+
+  &__column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mo-space-4);
+  }
+
+  &__heading {
+    @include text-style(small-bold);
+    color: var(--mo-text-secondary);
+    text-align: center;
+  }
+
+  &__list {
+    width: var(--mo-size-64);
+    height: 12rem;
+    margin: 0;
+    padding: var(--mo-space-4);
+    overflow-y: auto;
+    border-radius: var(--mo-radius-8);
+    list-style: none;
+    scrollbar-width: thin;
+
+    &:focus-visible {
+      outline: 2px solid transparent;
+      box-shadow: var(--mo-effect-focus-ring);
+    }
+  }
+
+  &__option {
+    @include text-style(medium);
+    display: grid;
+    place-items: center;
+    height: var(--mo-size-32);
+    border-radius: var(--mo-radius-8);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--mo-neutral-subtle);
+    }
+
+    &[aria-selected='true'] {
+      background: var(--mo-brand-default);
+      color: var(--mo-text-on-brand);
+      font-weight: var(--mo-fw-600);
+    }
+
+    @include down(mobile) {
+      height: var(--mo-size-40);
+    }
+  }
+}

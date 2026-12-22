@@ -1,0 +1,475 @@
+@use '../abstracts' as *;
+
+// Popover: painel leve junto do gatilho. Fica na camada superior (atributo popover).
+.mo-popover {
+  @include floating-panel;
+  @include text-style(medium);
+  width: min(18rem, calc(100vw - var(--mo-space-32)));
+  padding: var(--mo-space-16);
+  box-shadow: var(--mo-effect-elevation-floating);
+
+  &:focus {
+    outline: none;
+  }
+
+  &--md {
+    width: min(24rem, calc(100vw - var(--mo-space-32)));
+  }
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--mo-space-8);
+    margin-bottom: var(--mo-space-8);
+  }
+
+  &__title {
+    @include text-style(medium-bold);
+    margin: 0;
+  }
+
+  &__close {
+    margin: calc(var(--mo-space-4) * -1) calc(var(--mo-space-4) * -1) 0 auto;
+  }
+
+  &__body {
+    color: var(--mo-text-secondary);
+
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+// Menu de ações flutuante (fim de linha de tabela, árvore ou cartão).
+.mo-action-menu {
+  @include floating-panel;
+  display: flex;
+  flex-direction: column;
+  min-width: 11rem;
+  max-width: min(20rem, calc(100vw - var(--mo-space-32)));
+  padding: var(--mo-space-4);
+  box-shadow: var(--mo-effect-elevation-floating);
+}
+
+// Complementos do menu: grupos, rótulo que ocupa o espaço, atalho e ação destrutiva.
+.mo-menu__group {
+  display: flex;
+  flex-direction: column;
+
+  & + & {
+    margin-top: var(--mo-space-4);
+    padding-top: var(--mo-space-4);
+    border-top: var(--mo-border-w-1) solid var(--mo-border-subtle);
+  }
+}
+
+.mo-menu__group-title {
+  @include text-style(small-bold);
+  margin: 0;
+  padding: var(--mo-space-4) var(--mo-space-8);
+  color: var(--mo-text-secondary);
+}
+
+.mo-menu__label {
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+}
+
+.mo-menu__item--danger {
+  color: var(--mo-feedback-danger-on-subtle);
+
+  @include hover {
+    background: var(--mo-feedback-danger-subtle);
+  }
+}
+
+.mo-menu__item[aria-checked] > .mo-menu__check {
+  visibility: hidden;
+}
+
+.mo-menu__item[aria-checked='true'] > .mo-menu__check {
+  visibility: visible;
+}
+
+// Busca global: dialog modal com campo, filtros e resultados agrupados.
+.mo-command {
+  @include glass(lg);
+  width: min(40rem, calc(100vw - var(--mo-space-32)));
+  max-height: min(32rem, calc(100vh - var(--mo-space-64)));
+  margin: var(--mo-space-64) auto auto;
+  padding: 0;
+  border: var(--mo-border-w-1) solid var(--mo-glass-stroke);
+  border-radius: var(--mo-radius-16);
+  background: var(--mo-glass-fill-strong);
+  color: var(--mo-text-primary);
+  box-shadow: var(--mo-effect-elevation-floating);
+  overflow: hidden;
+
+  &::backdrop {
+    background: var(--mo-bg-scrim);
+  }
+
+  &[open] {
+    display: flex;
+  }
+
+  &__panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  &__search {
+    display: flex;
+    align-items: center;
+    gap: var(--mo-space-8);
+    padding: var(--mo-space-16);
+    border-bottom: var(--mo-border-w-1) solid var(--mo-border-subtle);
+    color: var(--mo-text-secondary);
+
+    > input {
+      @include text-style(large);
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: var(--mo-text-primary);
+      outline: none;
+
+      &::placeholder {
+        color: var(--mo-text-muted);
+      }
+    }
+
+    // O campo é o único ponto de foco do topo: o anel fica na linha inteira.
+    &:focus-within {
+      box-shadow: inset 0 calc(var(--mo-border-w-2) * -1) 0 var(--mo-border-focus);
+    }
+  }
+
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mo-space-8);
+    padding: var(--mo-space-8) var(--mo-space-16);
+    border-bottom: var(--mo-border-w-1) solid var(--mo-border-subtle);
+  }
+
+  &__list {
+    flex: 1;
+    min-height: 0;
+    padding: var(--mo-space-8);
+    overflow-y: auto;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  &__group + &__group {
+    margin-top: var(--mo-space-8);
+  }
+
+  &__group-title {
+    @include text-style(small-bold);
+    margin: 0;
+    padding: var(--mo-space-4) var(--mo-space-8);
+    color: var(--mo-text-secondary);
+  }
+
+  &__item {
+    @include text-style(medium);
+    display: flex;
+    align-items: center;
+    gap: var(--mo-space-8);
+    min-height: var(--mo-size-40);
+    padding: var(--mo-space-4) var(--mo-space-8);
+    border-radius: var(--mo-radius-8);
+    cursor: pointer;
+
+    > svg {
+      flex: none;
+      color: var(--mo-text-secondary);
+    }
+
+    &[aria-selected='true'] {
+      background: var(--mo-brand-subtle);
+      color: var(--mo-brand-on-subtle);
+
+      > svg {
+        color: inherit;
+      }
+    }
+  }
+
+  &__label {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__hint {
+    @include text-style(small);
+    color: var(--mo-text-secondary);
+  }
+
+  &__empty {
+    @include text-style(medium);
+    margin: 0;
+    padding: var(--mo-space-32) var(--mo-space-16);
+    color: var(--mo-text-secondary);
+    text-align: center;
+  }
+
+  &__footer {
+    @include text-style(small);
+    display: flex;
+    gap: var(--mo-space-16);
+    padding: var(--mo-space-8) var(--mo-space-16);
+    border-top: var(--mo-border-w-1) solid var(--mo-border-subtle);
+    color: var(--mo-text-secondary);
+
+    > span {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--mo-space-4);
+    }
+  }
+}
+
+// Painel de notificações.
+.mo-notifications-popover {
+  @include floating-panel;
+  width: min(24rem, calc(100vw - var(--mo-space-32)));
+  padding: 0;
+  box-shadow: var(--mo-effect-elevation-floating);
+  overflow: auto;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.mo-notifications {
+  @include text-style(medium);
+  display: flex;
+  flex-direction: column;
+  color: var(--mo-text-primary);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mo-space-8);
+    min-height: var(--mo-size-56);
+    padding: var(--mo-space-8) var(--mo-space-16);
+    border-bottom: var(--mo-border-w-1) solid var(--mo-border-subtle);
+  }
+
+  &__title {
+    @include text-style(medium-bold);
+    margin: 0;
+  }
+
+  &__list {
+    margin: 0;
+    padding: var(--mo-space-4);
+    list-style: none;
+  }
+
+  &__item {
+    @include unstyled-control;
+    @include transition(background);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--mo-space-8);
+    width: 100%;
+    padding: var(--mo-space-8);
+    border-radius: var(--mo-radius-8);
+    text-align: start;
+
+    @include hover {
+      background: var(--mo-bg-subtle);
+    }
+
+    &:focus-visible {
+      outline: var(--mo-border-w-2) solid var(--mo-border-focus);
+      outline-offset: -2px;
+    }
+  }
+
+  &__dot {
+    flex: none;
+    width: var(--mo-size-8);
+    height: var(--mo-size-8);
+    margin-top: var(--mo-space-8);
+    border-radius: 50%;
+    background: transparent;
+  }
+
+  &__item--unread &__dot {
+    background: var(--mo-brand-default);
+  }
+
+  &__text {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    color: var(--mo-text-secondary);
+
+    > strong {
+      color: var(--mo-text-primary);
+      font-weight: var(--mo-fw-500);
+    }
+
+    > time {
+      @include text-style(small);
+    }
+  }
+
+  &__item--unread &__text > strong {
+    font-weight: var(--mo-fw-600);
+  }
+
+  &__empty {
+    margin: 0;
+    padding: var(--mo-space-32) var(--mo-space-16);
+    color: var(--mo-text-secondary);
+    text-align: center;
+  }
+
+  &__all {
+    display: flex;
+    justify-content: center;
+    padding: var(--mo-space-8) var(--mo-space-16);
+    border-top: var(--mo-border-w-1) solid var(--mo-border-subtle);
+  }
+}
+
+// Menu da conta.
+.mo-user-menu {
+  &__trigger {
+    @include unstyled-control;
+    @include text-style(medium-bold);
+    @include transition(background);
+    @include focus-ring;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mo-space-8);
+    min-height: var(--mo-size-40);
+    padding: var(--mo-space-4) var(--mo-space-8) var(--mo-space-4) var(--mo-space-4);
+    border-radius: var(--mo-radius-9999);
+    color: var(--mo-text-primary);
+
+    @include hover {
+      background: var(--mo-bg-muted);
+    }
+
+    &--compact {
+      padding: var(--mo-space-4);
+    }
+  }
+
+  &__name {
+    @include truncate;
+    max-width: 12rem;
+  }
+
+  &__chevron {
+    @include transition(transform);
+    color: var(--mo-text-secondary);
+  }
+
+  &__trigger[aria-expanded='true'] &__chevron {
+    transform: rotate(180deg);
+  }
+
+  &__list {
+    width: min(18rem, calc(100vw - var(--mo-space-32)));
+    max-width: none;
+  }
+
+  &__identity {
+    display: flex;
+    align-items: center;
+    gap: var(--mo-space-8);
+    padding: var(--mo-space-8);
+    margin-bottom: var(--mo-space-4);
+    border-bottom: var(--mo-border-w-1) solid var(--mo-border-subtle);
+  }
+
+  &__who {
+    display: grid;
+    min-width: 0;
+
+    > strong {
+      @include text-style(medium-bold);
+      display: flex;
+      align-items: center;
+      gap: var(--mo-space-8);
+    }
+  }
+
+  &__detail {
+    @include text-style(small);
+    @include truncate;
+    color: var(--mo-text-secondary);
+  }
+
+  &__choice {
+    gap: var(--mo-space-4);
+    padding-inline: var(--mo-space-8);
+    padding-bottom: var(--mo-space-4);
+  }
+
+  &__choice-label {
+    @include text-style(small-bold);
+    color: var(--mo-text-secondary);
+  }
+
+  &__options {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--mo-radius-8);
+    background: var(--mo-bg-muted);
+  }
+
+  &__option {
+    @include unstyled-control;
+    @include text-style(small-bold);
+    @include transition(background, color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--mo-space-4);
+    min-height: var(--mo-size-32);
+    border-radius: calc(var(--mo-radius-8) - 2px);
+    color: var(--mo-text-secondary);
+
+    > svg {
+      width: var(--mo-size-16);
+      height: var(--mo-size-16);
+    }
+
+    &:focus-visible {
+      outline: var(--mo-border-w-2) solid var(--mo-border-focus);
+      outline-offset: -2px;
+    }
+
+    &[aria-checked='true'] {
+      background: var(--mo-bg-surface);
+      color: var(--mo-text-primary);
+      box-shadow: var(--mo-effect-shadow-2);
+    }
+  }
+}

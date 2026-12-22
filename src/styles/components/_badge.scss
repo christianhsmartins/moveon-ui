@@ -57,6 +57,49 @@
     padding-block: var(--mo-badge-sm-py);
   }
 
+  // só contorno, para categoria sem peso de status
+  &--outline {
+    border-color: currentColor;
+    background: transparent;
+  }
+
+  &--lg {
+    @include text-style(medium-bold);
+    padding-inline: var(--mo-space-16);
+  }
+
+  &[aria-disabled='true'] {
+    --_bg: var(--mo-bg-muted);
+    --_fg: var(--mo-text-disabled);
+    --_solid-bg: var(--mo-bg-muted);
+    --_solid-fg: var(--mo-text-disabled);
+  }
+
+  // botão de remover de um badge removível (filtro ativo, valor de um multi input)
+  &__remove {
+    @include unstyled-control;
+    display: inline-grid;
+    place-items: center;
+    width: var(--mo-size-16);
+    height: var(--mo-size-16);
+    margin-inline-end: calc(var(--mo-space-4) * -1);
+    border-radius: 50%;
+
+    &:hover {
+      background: var(--mo-color-alpha-950-10);
+    }
+
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 1px;
+    }
+
+    > svg {
+      width: var(--mo-size-12);
+      height: var(--mo-size-12);
+    }
+  }
+
   &__dot {
     flex: none;
     width: var(--mo-badge-dot);

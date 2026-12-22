@@ -1,0 +1,156 @@
+@use '../abstracts' as *;
+
+// Complementos do aviso: tom neutro e área de ações.
+.mo-alert--neutral {
+  --_bg: var(--mo-neutral-subtle);
+  --_border: var(--mo-border-control);
+  --_fg: var(--mo-text-primary);
+  --_icon: var(--mo-text-secondary);
+}
+
+.mo-alert__actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mo-space-8);
+}
+
+.mo-alert--banner {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+// Anúncio de novidade: uma linha com selo, texto, link e fechar.
+.mo-announcement {
+  --_bg: var(--mo-brand-subtle);
+  --_fg: var(--mo-brand-on-subtle);
+  --_tag-bg: var(--mo-brand-default);
+  --_tag-fg: var(--mo-text-on-brand);
+
+  @include text-style(medium);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mo-space-8) var(--mo-space-16);
+  padding: var(--mo-space-8) var(--mo-space-16);
+  border-radius: var(--mo-radius-8);
+  background: var(--_bg);
+  color: var(--_fg);
+
+  &--neutral {
+    --_bg: var(--mo-neutral-subtle);
+    --_fg: var(--mo-text-primary);
+    --_tag-bg: var(--mo-bg-inverse);
+    --_tag-fg: var(--mo-text-inverse);
+  }
+
+  @each $tone in info, warning {
+    &--#{$tone} {
+      --_bg: var(--mo-feedback-#{$tone}-subtle);
+      --_fg: var(--mo-feedback-#{$tone}-on-subtle);
+      --_tag-bg: var(--mo-feedback-#{$tone}-on-subtle);
+      --_tag-fg: var(--mo-feedback-#{$tone}-subtle);
+    }
+  }
+
+  &--pill {
+    display: inline-flex;
+    max-width: 100%;
+    border-radius: var(--mo-radius-24);
+  }
+
+  &__tag {
+    @include text-style(small-bold);
+    flex: none;
+    padding: 0 var(--mo-space-8);
+    border-radius: var(--mo-radius-9999);
+    background: var(--_tag-bg);
+    color: var(--_tag-fg);
+  }
+
+  &__text {
+    flex: 1 1 12rem;
+    min-width: 0;
+    margin: 0;
+  }
+
+  &__heading {
+    font-weight: var(--mo-fw-600);
+
+    & + .mo-announcement__body::before {
+      content: ' ';
+    }
+  }
+
+  &__action {
+    @include text-style(medium-bold);
+    @include focus-ring;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--mo-space-4);
+    border-radius: var(--mo-radius-4);
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+
+    > svg {
+      width: var(--mo-size-16);
+      height: var(--mo-size-16);
+    }
+  }
+
+  &__close {
+    @include unstyled-control;
+    @include focus-ring;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--mo-size-24);
+    height: var(--mo-size-24);
+    border-radius: var(--mo-radius-4);
+    color: inherit;
+
+    > svg {
+      width: var(--mo-size-16);
+      height: var(--mo-size-16);
+    }
+  }
+}
+
+// Região de toasts: pilha viva e botão que mostra os de trás.
+.mo-toast-region {
+  &:not(:has(.mo-toast)) {
+    display: none;
+  }
+
+  &__pile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mo-space-8);
+  }
+
+  &__toggle {
+    align-self: flex-end;
+  }
+}
+
+.mo-toast {
+  align-items: center;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: mo-toast-in var(--mo-duration-200) var(--mo-ease-out);
+  }
+
+  > .mo-spinner {
+    flex: none;
+  }
+}
+
+@keyframes mo-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--mo-space-8));
+  }
+}

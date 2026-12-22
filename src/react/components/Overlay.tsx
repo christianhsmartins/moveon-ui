@@ -70,18 +70,40 @@ export function Dialog({
 }
 
 export interface MenuItem {
+  /** Identificador estável. */
   id: string;
+  /** Texto do item. */
   label: ReactNode;
+  /** Ícone à esquerda. */
   icon?: ReactNode;
+  /** Atalho de teclado mostrado no fim da linha. É só o rótulo: quem liga o atalho é a tela. */
+  shortcut?: string;
+  /** Ação destrutiva, em vermelho. */
+  danger?: boolean;
+  /** Item de marcar: `true` ou `false` transforma o item em caixa de marcação (ou em opção, com `radio`). */
+  checked?: boolean;
+  /** Com `checked`, o item é uma opção de um conjunto em que só uma fica marcada. */
+  radio?: boolean;
+  /** Item indisponível. */
   disabled?: boolean;
+  /** Chamada quando a pessoa escolhe o item. */
   onSelect?: () => void;
+}
+
+export interface MenuGroup {
+  /** Título do grupo. */
+  label?: string;
+  /** Itens do grupo. */
+  items: MenuItem[];
 }
 
 export interface MenuProps {
   /** Texto do botão que abre o menu. */
   label: ReactNode;
-  /** Itens da lista: `id`, `label`, `icon`, `disabled` e `onSelect`. */
-  items: MenuItem[];
+  /** Itens da lista: `id`, `label`, `icon`, `shortcut`, `danger`, `checked`, `disabled` e `onSelect`. */
+  items?: MenuItem[];
+  /** Itens em grupos separados por linha. Com `groups`, `items` é ignorado. */
+  groups?: MenuGroup[];
   /** Lado do botão em que a lista se alinha. */
   align?: 'start' | 'end';
   className?: string;
@@ -89,8 +111,24 @@ export interface MenuProps {
   triggerClassName?: string;
 }
 
-export function Menu({ label, items, align = 'start', className, triggerClassName = 'mo-menu__trigger' }: MenuProps) {
+export function Menu({ label, items = [], groups, align = 'start', className, triggerClassName = 'mo-menu__trigger' }: MenuProps) {
   const { rootRef, getTriggerProps, getListProps, getItemProps } = useMenu();
+  const item = (entry: MenuItem) => {
+    const props = getItemProps(entry.disabled ? undefined : entry.onSelect);
+    const checkable = entry.checked !== undefined;
+    return (
+      <button key={entry.id} className={cx('mo-menu__item', entry.danger && 'mo-menu__item--danger')} aria-disabled={entry.disabled || undefined} {...props} role={checkable ? (entry.radio ? 'menuitemradio' : 'menuitemcheckbox') : 'menuitem'} aria-checked={checkable ? entry.checked : undefined}>
+        {checkable && (
+          <svg className="mo-menu__check" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+            <path d="M3 8.5l3.5 3.5L13 4.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        )}
+        {entry.icon}
+        <span className="mo-menu__label">{entry.label}</span>
+        {entry.shortcut && <kbd className="mo-kbd">{entry.shortcut}</kbd>}
+      </button>
+    );
+  };
   return (
     <div className={cx('mo-menu', className)} ref={rootRef}>
       <button className={triggerClassName} {...getTriggerProps()}>
@@ -100,12 +138,18 @@ export function Menu({ label, items, align = 'start', className, triggerClassNam
         </svg>
       </button>
       <div className={cx('mo-menu__list', align === 'end' && 'mo-menu__list--end')} {...getListProps()}>
-        {items.map((item) => (
-          <button key={item.id} className="mo-menu__item" aria-disabled={item.disabled || undefined} {...getItemProps(item.disabled ? undefined : item.onSelect)}>
-            {item.icon}
-            {item.label}
-          </button>
-        ))}
+        {groups
+          ? groups.map((group, index) => (
+              <div key={index} className="mo-menu__group" role="group" aria-label={group.label}>
+                {group.label && (
+                  <p className="mo-menu__group-title" aria-hidden="true">
+                    {group.label}
+                  </p>
+                )}
+                {group.items.map(item)}
+              </div>
+            ))
+          : items.map(item)}
       </div>
     </div>
   );

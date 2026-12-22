@@ -1,0 +1,877 @@
+@use '../abstracts' as *;
+
+// ---------------------------------------------------------------- Atividade
+// Painel de tarefas longas: cada tarefa com ícone da situação, nome, detalhe, barra e botões.
+.mo-activity {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mo-space-8);
+  padding: var(--mo-space-16);
+  border: var(--mo-border-w-1) solid var(--mo-border-subtle);
+  border-radius: var(--mo-radius-16);
+  background: var(--mo-bg-surface);
+  color: var(--mo-text-primary);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--mo-space-8);
+  }
+
+  &__title {
+    @include text-style(medium-bold);
+    margin: 0;
+    outline: none;
+  }
+
+  &__summary {
+    @include text-style(small);
+    margin-inline-end: auto;
+    color: var(--mo-text-secondary);
+  }
+
+  &__toggle {
+    margin-inline-start: auto;
+  }
+
+  &__summary + &__toggle {
+    margin-inline-start: 0;
+  }
+
+  &__list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__empty {
+    @include text-style(small);
+    margin: 0;
+    padding: var(--mo-space-16) 0;
+    color: var(--mo-text-secondary);
+    text-align: center;
+  }
+}
+
+.mo-activity-item {
+  --_tone: var(--mo-text-secondary);
+
+  display: grid;
+  grid-template-columns: var(--mo-size-24) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--mo-space-8) calc(var(--mo-space-4) * 3);
+  padding: calc(var(--mo-space-4) * 3) 0;
+  color: var(--mo-text-primary);
+
+  & + & {
+    border-top: var(--mo-border-w-1) solid var(--mo-border-subtle);
+  }
+
+  &--done {
+    --_tone: var(--mo-feedback-success-default);
+  }
+
+  &--error {
+    --_tone: var(--mo-feedback-danger-default);
+  }
+
+  &--running {
+    --_tone: var(--mo-brand-default);
+  }
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    color: var(--_tone);
+  }
+
+  &__body {
+    display: grid;
+    gap: var(--mo-space-4);
+    min-width: 0;
+  }
+
+  &__name {
+    @include text-style(medium-bold);
+    @include truncate;
+  }
+
+  &__detail {
+    @include text-style(small);
+    color: var(--mo-text-secondary);
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--mo-space-4);
+  }
+
+  @include down(mobile) {
+    grid-template-columns: var(--mo-size-24) minmax(0, 1fr);
+
+    &__actions {
+      grid-column: 2;
+    }
+  }
+}
+
+// ---------------------------------------------------------------- Oferta
+// Card de vitrine sobre .mo-card. O título leva o link e a área clicável cobre o card inteiro.
+.mo-offer-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-content: start;
+  gap: var(--mo-space-16);
+  height: 100%;
+
+  &--interactive {
+    @include transition(border-color, box-shadow);
+
+    @include hover {
+      border-color: var(--mo-border-hover);
+    }
+
+    &:has(.mo-offer-card__link:focus-visible) {
+      box-shadow: var(--mo-effect-focus-ring);
+    }
+  }
+
+  &--selected {
+    border-color: var(--mo-brand-default);
+    box-shadow: inset 0 0 0 var(--mo-border-w-1) var(--mo-brand-default);
+  }
+
+  &__logo {
+    display: grid;
+    place-items: center;
+    width: var(--mo-size-48);
+    height: var(--mo-size-48);
+    border-radius: var(--mo-radius-8);
+    background: var(--mo-brand-subtle);
+    color: var(--mo-brand-on-subtle);
+
+    img {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      object-fit: cover;
+    }
+  }
+
+  &__body {
+    display: grid;
+    align-content: start;
+    gap: var(--mo-space-4);
+    min-width: 0;
+  }
+
+  &__heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--mo-space-8);
+  }
+
+  &__title {
+    @include text-style(large-bold);
+    margin: 0;
+  }
+
+  &__link {
+    @include unstyled-control;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    outline: none;
+
+    // A área clicável cobre o card; as ações ficam acima dela.
+    &::after {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      content: '';
+    }
+  }
+
+  &__category {
+    @include text-style(small);
+    color: var(--mo-text-secondary);
+  }
+
+  &__description {
+    @include text-style(medium);
+    margin: var(--mo-space-4) 0 0;
+    color: var(--mo-text-secondary);
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--mo-space-8);
+  }
+
+  &__price {
+    @include text-style(medium-bold);
+  }
+
+  &__actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: var(--mo-space-8);
+  }
+
+  &--row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+    align-items: center;
+    height: auto;
+
+    @include down(mobile) {
+      grid-template-columns: auto minmax(0, 1fr);
+
+      .mo-offer-card__footer {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+
+  &--loading {
+    min-height: 10rem;
+  }
+}
+
+// ---------------------------------------------------------------- Busca da ajuda
+.mo-help-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mo-space-16);
+  color: var(--mo-text-primary);
+
+  &__form {
+    display: flex;
+    gap: var(--mo-space-8);
+  }
+
+  &__field {
+    flex: 1;
+  }
+
+  &__suggestions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--mo-space-8);
+
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--mo-space-8);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+  }
+
+  &__suggestions-label {
+    @include text-style(small);
+    color: var(--mo-text-secondary);
+  }
+
+  &__summary {
+    @include text-style(small);
+    margin: 0;
+    color: var(--mo-text-secondary);
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  &__results {
+    display: grid;
+    gap: var(--mo-space-16);
+
+    &[aria-busy='true'] {
+      opacity: 0.6;
+    }
+  }
+
+  &__list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__result {
+    display: grid;
+    justify-items: start;
+    gap: var(--mo-space-4);
+    padding: var(--mo-space-16) 0;
+    border-top: var(--mo-border-w-1) solid var(--mo-border-subtle);
+
+    p {
+      @include text-style(medium);
+      margin: 0;
+      color: var(--mo-text-secondary);
+    }
+
+    mark {
+      border-radius: var(--mo-radius-4);
+      background: var(--mo-brand-subtle);
+      color: var(--mo-brand-on-subtle);
+      font-weight: var(--mo-fw-600);
+    }
+  }
+
+  &__title {
+    @include text-style(medium-bold);
+    margin: 0;
+  }
+
+  &__empty {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mo-space-8);
+  }
+
+  @include down(mobile) {
+    &__form {
+      flex-direction: column;
+    }
+  }
+}
+
+// ---------------------------------------------------------------- Avaliação do artigo
+.mo-article-feedback {
+  display: grid;
+  justify-items: start;
+  gap: calc(var(--mo-space-4) * 3);
+  padding: var(--mo-space-16) 0;
+  border-top: var(--mo-border-w-1) solid var(--mo-border-subtle);
+  color: var(--mo-text-primary);
+
+  &__question,
+  &__thanks {
+    @include text-style(medium-bold);
+    margin: 0;
+    outline: none;
+  }
+
+  &__votes,
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mo-space-8);
+  }
+
+  &__form {
+    display: grid;
+    gap: calc(var(--mo-space-4) * 3);
+    width: 100%;
+    max-width: 32rem;
+  }
+}
+
+// ---------------------------------------------------------------- Mensagem e conversa
+.mo-message {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: calc(var(--mo-space-4) * 3);
+  color: var(--mo-text-primary);
+
+  &__content {
+    display: grid;
+    justify-items: start;
+    gap: var(--mo-space-4);
+    min-width: 0;
+  }
+
+  &__header {
+    @include text-style(small);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--mo-space-8);
+    color: var(--mo-text-secondary);
+
+    strong {
+      color: var(--mo-text-primary);
+      font-weight: var(--mo-fw-600);
+    }
+  }
+
+  &__bubble {
+    @include text-style(medium);
+    max-width: 44rem;
+    padding: calc(var(--mo-space-4) * 3) var(--mo-space-16);
+    border-radius: var(--mo-radius-4) var(--mo-radius-16) var(--mo-radius-16) var(--mo-radius-16);
+    background: var(--mo-bg-muted);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  &--own {
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    .mo-avatar {
+      order: 2;
+    }
+
+    .mo-message__content {
+      justify-items: end;
+    }
+
+    .mo-message__header {
+      flex-direction: row-reverse;
+    }
+
+    .mo-message__bubble {
+      border-radius: var(--mo-radius-16) var(--mo-radius-4) var(--mo-radius-16) var(--mo-radius-16);
+      background: var(--mo-brand-subtle);
+      color: var(--mo-brand-on-subtle);
+    }
+  }
+
+  // Nota interna: a borda tracejada reforça o que a etiqueta já diz.
+  &--internal &__bubble {
+    border: var(--mo-border-w-1) dashed var(--mo-feedback-warning-default);
+    background: var(--mo-feedback-warning-subtle);
+    color: var(--mo-feedback-warning-on-subtle);
+  }
+
+  &__attachments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mo-space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__attachment {
+    @include text-style(small-bold);
+    @include focus-ring;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mo-space-8);
+    padding: var(--mo-space-4) calc(var(--mo-space-4) * 3);
+    border: var(--mo-border-w-1) solid var(--mo-border-default);
+    border-radius: var(--mo-radius-8);
+    color: var(--mo-text-primary);
+    text-decoration: none;
+
+    span {
+      color: var(--mo-text-secondary);
+      font-weight: var(--mo-fw-400);
+    }
+
+    @include hover {
+      border-color: var(--mo-border-hover);
+    }
+  }
+
+  &__status {
+    @include text-style(small);
+    display: inline-flex;
+    gap: var(--mo-space-8);
+    color: var(--mo-text-secondary);
+
+    &--failed {
+      color: var(--mo-feedback-danger-on-subtle);
+    }
+  }
+
+  &--loading {
+    .mo-skeleton--block {
+      height: var(--mo-size-56);
+    }
+  }
+}
+
+.mo-conversation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mo-space-16);
+  color: var(--mo-text-primary);
+
+  &--fill {
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: 100%;
+    min-height: 0;
+  }
+
+  &__log {
+    @include focus-ring;
+    display: grid;
+    align-content: start;
+    gap: var(--mo-space-16);
+    border-radius: var(--mo-radius-8);
+  }
+
+  &--fill &__log {
+    overflow-y: auto;
+  }
+
+  &__list {
+    display: grid;
+    gap: var(--mo-space-16);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__more {
+    justify-self: center;
+  }
+
+  &__day {
+    @include text-style(small);
+    display: flex;
+    align-items: center;
+    gap: calc(var(--mo-space-4) * 3);
+    color: var(--mo-text-secondary);
+
+    &::before,
+    &::after {
+      flex: 1;
+      height: var(--mo-border-w-1);
+      background: var(--mo-border-subtle);
+      content: '';
+    }
+  }
+
+  &__empty,
+  &__closed {
+    @include text-style(small);
+    margin: 0;
+    padding: var(--mo-space-16);
+    border-radius: var(--mo-radius-8);
+    background: var(--mo-bg-subtle);
+    color: var(--mo-text-secondary);
+    text-align: center;
+  }
+
+  &__composer {
+    display: grid;
+    justify-items: start;
+    gap: var(--mo-space-8);
+    padding: calc(var(--mo-space-4) * 3);
+    border: var(--mo-border-w-1) solid var(--mo-border-default);
+    border-radius: var(--mo-radius-16);
+    background: var(--mo-bg-surface);
+
+    textarea {
+      min-height: var(--mo-size-80);
+    }
+
+    &--note {
+      border-style: dashed;
+      border-color: var(--mo-feedback-warning-default);
+    }
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--mo-space-8);
+    width: 100%;
+  }
+
+  &__hint {
+    @include text-style(small);
+    margin-inline-end: auto;
+    color: var(--mo-text-secondary);
+  }
+}
+
+// ---------------------------------------------------------------- Quadro
+// Colunas lado a lado; passou da largura, o quadro rola na horizontal e recebe foco.
+.mo-board {
+  @include focus-ring;
+  position: relative;
+  display: grid;
+  grid-auto-columns: minmax(16rem, 1fr);
+  grid-auto-flow: column;
+  align-items: start;
+  gap: var(--mo-space-16);
+  padding-block-end: var(--mo-space-8);
+  overflow-x: auto;
+  border-radius: var(--mo-radius-16);
+  color: var(--mo-text-primary);
+
+  &__column {
+    @include transition(border-color, background-color);
+    display: grid;
+    align-content: start;
+    gap: calc(var(--mo-space-4) * 3);
+    min-height: var(--mo-size-80);
+    padding: calc(var(--mo-space-4) * 3);
+    border: var(--mo-border-w-1) solid var(--mo-border-subtle);
+    border-radius: var(--mo-radius-16);
+    background: var(--mo-bg-subtle);
+
+    &--over {
+      border-color: var(--mo-brand-default);
+      border-style: dashed;
+      background: var(--mo-brand-subtle);
+    }
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mo-space-8);
+  }
+
+  &__title {
+    @include text-style(medium-bold);
+    margin: 0;
+  }
+
+  &__list {
+    display: grid;
+    gap: var(--mo-space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__empty {
+    @include text-style(small);
+    margin: 0;
+    padding: var(--mo-space-16) var(--mo-space-8);
+    color: var(--mo-text-secondary);
+    text-align: center;
+  }
+}
+
+.mo-board-card {
+  @include transition(border-color, box-shadow);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--mo-space-4);
+  padding: calc(var(--mo-space-4) * 3) calc(var(--mo-space-4) * 3) calc(var(--mo-space-4) * 3) var(--mo-space-4);
+  border: var(--mo-border-w-1) solid var(--mo-border-default);
+  border-radius: var(--mo-radius-8);
+  background: var(--mo-bg-surface);
+
+  &:not(:has(.mo-board-card__handle)) {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline-start: calc(var(--mo-space-4) * 3);
+  }
+
+  &[draggable='true'] {
+    cursor: grab;
+  }
+
+  @include hover {
+    border-color: var(--mo-border-hover);
+  }
+
+  &__handle {
+    @include unstyled-control;
+    @include focus-ring;
+    display: grid;
+    place-items: center;
+    width: var(--mo-size-24);
+    height: var(--mo-size-24);
+    border-radius: var(--mo-radius-4);
+    color: var(--mo-text-muted);
+    cursor: pointer;
+
+    @include hover {
+      background: var(--mo-bg-muted);
+      color: var(--mo-text-primary);
+    }
+  }
+
+  &__body {
+    display: grid;
+    justify-items: start;
+    gap: var(--mo-space-8);
+    min-width: 0;
+  }
+
+  &__title {
+    @include unstyled-control;
+    @include text-style(medium-bold);
+    @include focus-ring;
+    border-radius: var(--mo-radius-4);
+    color: var(--mo-text-primary);
+    text-align: start;
+    cursor: pointer;
+
+    @include hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__description {
+    @include text-style(small);
+    margin: 0;
+    color: var(--mo-text-secondary);
+  }
+
+  &__meta {
+    @include text-style(small);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--mo-space-8);
+    width: 100%;
+    color: var(--mo-text-secondary);
+
+    .mo-avatar {
+      margin-inline-start: auto;
+    }
+  }
+}
+
+// ---------------------------------------------------------------- Layout
+// Pilha e fileira: o espaço padrão entre os blocos de uma tela.
+.mo-stack {
+  display: grid;
+  align-content: start;
+  gap: var(--mo-space-16);
+  min-width: 0;
+
+  > * {
+    min-width: 0;
+  }
+
+  &--lg {
+    gap: var(--mo-space-24);
+  }
+}
+
+.mo-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mo-space-8) var(--mo-space-16);
+
+  &--end {
+    justify-content: flex-end;
+  }
+
+  &--between {
+    justify-content: space-between;
+  }
+}
+
+// Grade de cards: quantas colunas couberem com a largura mínima.
+.mo-card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--mo-card-list-min, 16rem), 100%), 1fr));
+  gap: var(--mo-space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    min-width: 0;
+  }
+}
+
+// Seções lado a lado, com a mesma altura. No tablet, uma embaixo da outra.
+.mo-section-group {
+  display: grid;
+  grid-template-columns: var(--mo-section-group-columns, repeat(auto-fit, minmax(0, 1fr)));
+  grid-auto-flow: column;
+  align-items: stretch;
+  gap: var(--mo-space-16);
+
+  &[style*='--mo-section-group-columns'] {
+    grid-auto-flow: row;
+  }
+
+  > * {
+    min-width: 0;
+  }
+
+  @include down(tablet) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-flow: row;
+  }
+}
+
+// Esqueleto de tela: navegação à esquerda, coluna principal e, se houver, painel ao lado.
+.mo-page {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--mo-bg-canvas);
+  color: var(--mo-text-primary);
+
+  &--aside {
+    grid-template-columns: auto minmax(0, 1fr) minmax(18rem, 24rem);
+  }
+
+  &__nav {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100dvh;
+  }
+
+  &__main {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  &:not(:has(.mo-page__nav)) &__main {
+    grid-column: 1 / span 2;
+  }
+
+  &__content {
+    display: grid;
+    align-content: start;
+    gap: var(--mo-space-24);
+    padding: var(--mo-space-24);
+    outline: none;
+  }
+
+  &__aside {
+    padding: var(--mo-space-24);
+    border-inline-start: var(--mo-border-w-1) solid var(--mo-border-subtle);
+    background: var(--mo-bg-surface);
+    overflow-y: auto;
+  }
+
+  @include down(tablet) {
+    grid-template-columns: minmax(0, 1fr);
+
+    &__nav {
+      position: static;
+      height: auto;
+    }
+
+    &__main {
+      grid-column: auto;
+    }
+
+    &__aside {
+      border-inline-start: 0;
+      border-top: var(--mo-border-w-1) solid var(--mo-border-subtle);
+    }
+
+    &__content {
+      padding: var(--mo-space-16);
+    }
+  }
+}

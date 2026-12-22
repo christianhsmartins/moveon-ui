@@ -1,0 +1,54 @@
+@use '../abstracts' as *;
+
+// Price: preço formatado, com "de/por", período e selo de desconto.
+.mo-price {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--mo-space-4) var(--mo-space-8);
+  color: var(--mo-text-primary);
+
+  &__prefix,
+  &__before,
+  &__period {
+    @include text-style(small);
+    color: var(--mo-text-secondary);
+  }
+
+  &__now {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--mo-space-4);
+  }
+
+  &__amount {
+    @include text-style(h1);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  &__currency,
+  &__cents {
+    font-size: 0.6em;
+  }
+
+  &__currency {
+    margin-inline-end: 0.2em;
+  }
+
+  &__discount {
+    @include text-style(small-bold);
+    padding: 0 var(--mo-space-8);
+    border-radius: var(--mo-radius-9999);
+    background: var(--mo-feedback-success-subtle);
+    color: var(--mo-feedback-success-on-subtle);
+  }
+
+  &--sm &__amount {
+    @include text-style(large-bold);
+  }
+
+  &--lg &__amount {
+    @include text-style(display-small);
+  }
+}

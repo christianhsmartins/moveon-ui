@@ -1,0 +1,82 @@
+@use '../abstracts' as *;
+
+// Lista reordenável: alça à esquerda, conteúdo no meio, subir e descer no fim.
+.mo-sortable {
+  display: grid;
+  gap: var(--mo-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    @include transition(box-shadow, border-color, background);
+    display: flex;
+    align-items: center;
+    gap: var(--mo-space-8);
+    padding: var(--mo-space-8) var(--mo-space-16) var(--mo-space-8) var(--mo-space-8);
+    border: var(--mo-border-w-1) solid var(--mo-border-subtle);
+    border-radius: var(--mo-radius-8);
+    background: var(--mo-bg-surface);
+    color: var(--mo-text-primary);
+
+    &--dragging {
+      border-color: var(--mo-border-focus);
+      background: var(--mo-brand-subtle);
+      box-shadow: var(--mo-effect-elevation-floating);
+    }
+
+    &--disabled {
+      color: var(--mo-text-disabled);
+    }
+  }
+
+  &__handle {
+    @include unstyled-control;
+    @include focus-ring;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--mo-size-32);
+    height: var(--mo-size-32);
+    border-radius: var(--mo-radius-4);
+    color: var(--mo-text-secondary);
+    cursor: grab;
+    touch-action: none;
+
+    @include hover {
+      background: var(--mo-bg-muted);
+      color: var(--mo-text-primary);
+    }
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    @include disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  &__content {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__title {
+    @include text-style(medium-bold);
+  }
+
+  &__description {
+    @include text-style(small);
+    color: var(--mo-text-secondary);
+  }
+
+  &__actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--mo-space-4);
+  }
+}

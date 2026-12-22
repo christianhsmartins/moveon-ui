@@ -1,0 +1,522 @@
+@use '../abstracts' as *;
+
+// Cor da série: a classe define a variável, e a marca (barra, linha, legenda) lê.
+@for $i from 1 through 7 {
+  .mo-series--#{$i} {
+    --_series: var(--mo-chart-#{$i});
+  }
+}
+
+.mo-series--other {
+  --_series: var(--mo-chart-other);
+}
+
+// Legenda: marca na cor da série e nome em texto. Texto nunca usa a cor da série.
+.mo-legend {
+  @include text-style(small);
+  color: var(--mo-text-secondary);
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mo-space-4) var(--mo-space-16);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &--vertical &__list {
+    flex-direction: column;
+  }
+
+  &__item,
+  &__button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mo-space-8);
+  }
+
+  &--vertical &__item,
+  &--vertical &__button {
+    display: flex;
+    width: 100%;
+  }
+
+  &__button {
+    @include unstyled-control;
+    @include focus-ring;
+    min-height: var(--mo-size-24);
+    padding: 0 var(--mo-space-4);
+    border-radius: var(--mo-radius-4);
+    color: inherit;
+    font: inherit;
+
+    @include hover {
+      color: var(--mo-text-primary);
+    }
+
+    // Série escondida: nome riscado e marca vazada, sem depender da cor.
+    &[aria-pressed='false'] {
+      .mo-legend__label {
+        text-decoration: line-through;
+      }
+
+      .mo-legend__mark {
+        background: transparent;
+        box-shadow: inset 0 0 0 var(--mo-border-w-1-5) var(--_series);
+      }
+    }
+
+    @include disabled {
+      cursor: default;
+    }
+  }
+
+  &__mark {
+    flex: none;
+    width: var(--mo-size-12);
+    height: var(--mo-size-12);
+    border-radius: var(--mo-radius-2);
+    background: var(--_series);
+
+    &--line {
+      height: var(--mo-border-w-3);
+      border-radius: var(--mo-radius-9999);
+    }
+  }
+
+  &__label {
+    color: var(--mo-text-primary);
+  }
+
+  &__value {
+    margin-inline-start: auto;
+    color: var(--mo-text-primary);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--mo-fw-600);
+  }
+}
+
+// Gráfico com eixos (barras e linhas).
+.mo-plot {
+  display: grid;
+  gap: var(--mo-space-8);
+  min-width: 0;
+
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mo-space-8);
+  }
+
+  &__frame {
+    position: relative;
+    min-width: 0;
+    border-radius: var(--mo-radius-8);
+    touch-action: pan-y;
+
+    &:focus-visible {
+      outline: var(--mo-border-w-2) solid var(--mo-border-focus);
+      outline-offset: 2px;
+    }
+  }
+
+  &__svg {
+    display: block;
+    overflow: visible;
+  }
+
+  &__grid {
+    stroke: var(--mo-border-subtle);
+    stroke-width: 1;
+  }
+
+  &__axis {
+    stroke: var(--mo-border-control);
+    stroke-width: 1;
+  }
+
+  &__tick,
+  &__limit-label {
+    fill: var(--mo-text-secondary);
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__mark {
+    fill: var(--_series);
+  }
+
+  &__band {
+    fill: var(--mo-bg-muted);
+  }
+
+  &__line {
+    fill: none;
+    stroke: var(--_series);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &__fill {
+    fill: var(--_series);
+    opacity: 0.1;
+  }
+
+  // O anel na cor do fundo mantém o ponto legível onde cruza uma linha.
+  &__dot {
+    fill: var(--_series);
+    stroke: var(--mo-bg-surface);
+    stroke-width: 2;
+  }
+
+  &__crosshair {
+    stroke: var(--mo-border-control);
+    stroke-width: 1;
+  }
+
+  &__limit {
+    stroke: var(--mo-text-secondary);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 4;
+  }
+
+  &__tooltip {
+    @include glass(md);
+    @include text-style(small);
+    position: absolute;
+    top: var(--mo-space-8);
+    z-index: 1;
+    display: grid;
+    gap: var(--mo-space-4);
+    min-width: 8rem;
+    max-width: 16rem;
+    padding: var(--mo-space-8);
+    border: var(--mo-border-w-1) solid var(--mo-glass-stroke);
+    border-radius: var(--mo-radius-8);
+    background: var(--mo-glass-fill-strong);
+    box-shadow: var(--mo-effect-elevation-floating);
+    color: var(--mo-text-secondary);
+    pointer-events: none;
+
+    > p {
+      margin: 0;
+    }
+  }
+
+  &__tooltip-title {
+    color: var(--mo-text-secondary);
+  }
+
+  &__tooltip-row {
+    display: flex;
+    align-items: center;
+    gap: var(--mo-space-8);
+
+    > strong {
+      color: var(--mo-text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    &--total {
+      padding-top: var(--mo-space-4);
+      border-top: var(--mo-border-w-1) solid var(--mo-border-subtle);
+    }
+  }
+
+  &__state {
+    display: grid;
+  }
+
+  &__table {
+    max-height: 20rem;
+    overflow: auto;
+  }
+}
+
+// Estado no lugar do gráfico.
+.mo-chart-state {
+  @include text-style(medium);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--mo-space-8);
+  min-height: 7.5rem;
+  padding: var(--mo-space-16);
+  color: var(--mo-text-secondary);
+  text-align: center;
+
+  > p {
+    margin: 0;
+  }
+
+  > .mo-skeleton {
+    width: min(100%, 16rem);
+    height: var(--mo-size-80);
+  }
+}
+
+// Donut: anel com o total no centro e a legenda que repete tudo em texto.
+.mo-donut {
+  --_size: 10rem;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mo-space-24);
+
+  &--sm {
+    --_size: 7.5rem;
+  }
+
+  &--lg {
+    --_size: 12.5rem;
+  }
+
+  &--legend-bottom {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  &__plot {
+    position: relative;
+    flex: none;
+    width: min(var(--_size), 100%);
+    aspect-ratio: 1;
+    margin-inline: auto;
+  }
+
+  &__svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  &__track,
+  &__arc {
+    fill: none;
+    stroke-width: 12;
+  }
+
+  &__track {
+    stroke: var(--mo-chart-track);
+  }
+
+  &__arc {
+    stroke: var(--_series);
+
+    &--action {
+      cursor: pointer;
+    }
+  }
+
+  &__center {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    padding: 20%;
+    text-align: center;
+  }
+
+  &__value {
+    @include text-style(h3);
+    color: var(--mo-text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &--sm &__value {
+    @include text-style(large-bold);
+  }
+
+  &__label {
+    @include text-style(small);
+    color: var(--mo-text-secondary);
+  }
+
+  &__legend {
+    @include text-style(small);
+    display: grid;
+    flex: 1 1 12rem;
+    gap: var(--mo-space-4);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: var(--mo-space-8);
+    width: 100%;
+    min-height: var(--mo-size-24);
+
+    &--action {
+      @include unstyled-control;
+      @include focus-ring;
+      padding: 0 var(--mo-space-4);
+      border-radius: var(--mo-radius-4);
+      font: inherit;
+
+      @include hover {
+        background: var(--mo-bg-subtle);
+      }
+    }
+  }
+
+  &__share {
+    min-width: 3.5em;
+    color: var(--mo-text-secondary);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+}
+
+// Ranking em barras deitadas: nome e valor em texto, barra decorativa.
+.mo-bar-list {
+  @include text-style(medium);
+  color: var(--mo-text-primary);
+
+  &__list {
+    display: grid;
+    gap: var(--mo-space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--mo-space-4) var(--mo-space-16);
+    align-items: center;
+    width: 100%;
+
+    &--action {
+      @include unstyled-control;
+      @include focus-ring;
+      padding: var(--mo-space-4);
+      border-radius: var(--mo-radius-8);
+      font: inherit;
+      text-align: start;
+
+      @include hover {
+        background: var(--mo-bg-subtle);
+      }
+    }
+  }
+
+  &__label {
+    @include truncate;
+    min-width: 0;
+  }
+
+  &__value {
+    display: inline-flex;
+    gap: var(--mo-space-8);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--mo-fw-600);
+  }
+
+  &__share {
+    color: var(--mo-text-secondary);
+    font-weight: var(--mo-fw-400);
+  }
+
+  &__track {
+    grid-column: 1 / -1;
+    height: var(--mo-size-8);
+    border-radius: var(--mo-radius-9999);
+    background: var(--mo-chart-track);
+    overflow: hidden;
+  }
+
+  &__bar {
+    display: block;
+    height: 100%;
+    border-radius: var(--mo-radius-9999);
+    background: var(--_series);
+  }
+
+  &--inline &__row {
+    grid-template-columns: minmax(6rem, 1fr) 2fr auto;
+  }
+
+  &--inline &__track {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  &--inline &__value {
+    grid-column: 3;
+  }
+}
+
+// Moldura de gráfico.
+.mo-chart {
+  display: grid;
+  gap: var(--mo-space-16);
+  min-width: 0;
+  margin: 0;
+  padding: var(--mo-space-24);
+  border: var(--mo-border-w-1) solid var(--mo-border-subtle);
+  border-radius: var(--mo-radius-16);
+  background: var(--mo-bg-surface);
+  color: var(--mo-text-primary);
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--mo-space-8) var(--mo-space-16);
+  }
+
+  &__title {
+    @include text-style(large-bold);
+    margin: 0;
+  }
+
+  &__subtitle {
+    @include text-style(small);
+    margin: 0;
+    color: var(--mo-text-secondary);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mo-space-8);
+  }
+
+  &__body {
+    min-width: 0;
+
+    &--message {
+      display: grid;
+      min-height: 15rem;
+    }
+  }
+
+  &__footer {
+    @include text-style(small);
+    margin: 0;
+    color: var(--mo-text-secondary);
+  }
+
+  @include down(mobile) {
+    padding: var(--mo-space-16);
+
+    &__body--message {
+      min-height: 12.5rem;
+    }
+  }
+}
