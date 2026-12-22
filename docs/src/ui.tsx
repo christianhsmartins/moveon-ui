@@ -259,7 +259,7 @@ export function ClassesTable({ blocks }: { blocks: string[] }) {
   for (const name of blocks) {
     const block = blockOf(name);
     rows.push([<C>.{name}</C>, 'base', 'Obrigatória. Os modificadores entram ao lado dela.']);
-    if (block.modifiers.length) rows.push([<C>.{name}--*</C>, 'modificador', codeList(block.modifiers.map((m) => `--${m.split('--')[1]}`))]);
+    if (block.modifiers.length) rows.push([<C>.{name}--*</C>, 'modificador', codeList([...new Set(block.modifiers.map((m) => (m.startsWith(name) ? m.slice(name.length) : `--${m.split('--')[1]}`)))])]);
     if (block.elements.length) rows.push([<C>.{name}__*</C>, 'elemento', codeList(block.elements.map((e) => `__${e.split('__')[1]}`))]);
     if (block.states.length) rows.push([<C>.{name}</C>, 'estado (atributo HTML)', codeList(block.states)]);
   }

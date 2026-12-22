@@ -2,7 +2,22 @@
 // as de componente seguem sempre a mesma ordem, montada por componentPage().
 import type { ReactNode } from 'react';
 import { href } from '../lib/router';
-import { AnatomyTable, ClassesTable, DataTable, Example, PropsTable, TokensTable, api, type ExampleProps, type IconName } from '../ui';
+import rulesJson from '../data/rules.json';
+import { AnatomyTable, ClassesTable, Code, DataTable, Example, PropsTable, TokensTable, api, type ExampleProps, type IconName } from '../ui';
+
+/** Regras de uso e de acessibilidade de cada componente, por slug da página. */
+interface Rules {
+  use: string[];
+  avoid: string[];
+  doDont: [string, string][];
+  practices: string[];
+  writing: string[];
+  note: string;
+  keyboard: [string, string][];
+  aria: [string, string][];
+  checklist: string[];
+}
+const RULES = rulesJson as unknown as Record<string, Rules>;
 
 export interface SectionSpec {
   id: string;
@@ -55,14 +70,18 @@ export const example = ({ title, description, preview, ...rest }: ExampleSpec): 
   content: <Example {...rest}>{preview}</Example>,
 });
 
+/** Texto com trechos entre crases vira texto com código: "use `state`" mostra state como código. */
+export const rich = (text: ReactNode): ReactNode =>
+  typeof text === 'string' && text.includes('`') ? text.split(/`([^`]+)`/).map((part, index) => (index % 2 ? <Code key={index}>{part}</Code> : part)) : text;
+
 export const tableSection = (title: string, description: ReactNode, head: string[], rows: ReactNode[][]): SectionSpec => ({
   id: slugify(title),
   title,
-  description,
-  content: <DataTable label={title} head={head} rows={rows} />,
+  description: rich(description),
+  content: <DataTable label={title} head={head} rows={rows.map((row) => row.map(rich))} />,
 });
 
-export const section = (title: string, description: ReactNode, content: ReactNode): SectionSpec => ({ id: slugify(title), title, description, content });
+export const section = (title: string, description: ReactNode, content: ReactNode): SectionSpec => ({ id: slugify(title), title, description: rich(description), content });
 
 export interface ComponentSpec {
   slug: string;
@@ -78,8 +97,12 @@ export interface ComponentSpec {
   parts?: Record<string, string>;
   /** O primeiro exemplo é a configuração padrão; os demais, uma variação por seção. */
   examples: ExampleSpec[];
-  usage: [string, ReactNode][];
-  a11y: [string, ReactNode][];
+  /** Linhas próprias da tabela de uso. As regras do componente entram depois delas. */
+  usage?: [string, ReactNode][];
+  /** Linhas próprias da tabela de acessibilidade. */
+  a11y?: [string, ReactNode][];
+  /** Slug das regras, quando é diferente do slug da página. `false` deixa a página sem regras. */
+  rules?: string | false;
   /** [caminho, nome, quando usar] */
   related?: [string, string, string][];
 }
@@ -116,8 +139,17 @@ export function componentPage(spec: ComponentSpec): Page {
   if (hasTokens) {
     sections.push(section('Tokens', 'Tokens de componente que este CSS usa. O valor acompanha o tema e a largura da janela.', <TokensTable blocks={spec.blocks} />));
   }
-  sections.push(tableSection('Uso', 'Quando usar e quando escolher outro componente.', ['Situação', 'Recomendação'], spec.usage));
-  sections.push(tableSection('Acessibilidade', 'Teclado, leitor de tela e contraste.', ['Tema', 'Regra'], spec.a11y));
+  const rules = spec.rules === false ? undefined : RULES[spec.rules ?? spec.slug];
+  const usage: [string, ReactNode][] = [...(spec.usage ?? []), ...(rules?.use ?? []).map((text): [string, ReactNode] => ['Quando usar', text]), ...(rules?.avoid ?? []).map((text): [string, ReactNode] => ['Quando evitar', text])];
+  const a11y: [string, ReactNode][] = [...(spec.a11y ?? []), ...(rules?.note ? [['Resumo', rules.note] as [string, ReactNode]] : [])];
+  if (usage.length) sections.push(tableSection('Uso', 'Quando usar e quando escolher outro componente.', ['Situação', 'Recomendação'], usage));
+  if (rules?.doDont.length) sections.push(tableSection('Faça e não faça', 'O que funciona e o que atrapalha.', ['Faça', 'Não faça'], rules.doDont));
+  if (rules?.practices.length) sections.push(tableSection('Boas práticas', 'Regras de uso que valem para todas as telas.', ['Regra'], rules.practices.map((text) => [text])));
+  if (rules?.writing.length) sections.push(tableSection('Escrita', 'Como escrever os textos do componente.', ['Regra'], rules.writing.map((text) => [text])));
+  if (a11y.length) sections.push(tableSection('Acessibilidade', 'Teclado, leitor de tela e contraste.', ['Tema', 'Regra'], a11y));
+  if (rules?.keyboard.length) sections.push(tableSection('Teclado', 'O que cada tecla faz.', ['Tecla', 'Ação'], rules.keyboard));
+  if (rules?.aria.length) sections.push(tableSection('Leitor de tela', 'Papéis e atributos que o componente precisa ter.', ['Caso', 'Como fica'], rules.aria));
+  if (rules?.checklist.length) sections.push(tableSection('Checklist', 'Confira antes de publicar a tela.', ['Item'], rules.checklist.map((text) => [text])));
   if (spec.related?.length) {
     sections.push(
       tableSection(

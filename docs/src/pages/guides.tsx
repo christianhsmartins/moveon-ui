@@ -165,4 +165,66 @@ export const guias: Page[] = [
       ]),
     ],
   },
+  {
+    slug: 'dados',
+    title: 'Dados da API',
+    description: 'Como a tela entrega os dados aos componentes: estado da busca, ordenação, página, ações e exportação.',
+    icon: 'layers',
+    meta: 'Guia',
+    keywords: 'dados api estado loading vazio erro sem acesso ordenacao pagina cursor acoes exportar csv',
+    sections: [
+      section(
+        'A regra',
+        'Os componentes não buscam nem gravam. A tela chama a API, guarda a resposta e entrega o resultado nas propriedades; o componente avisa o que a pessoa pediu.',
+        <p>
+          Tabela, gráfico, número e lista recebem o mesmo <Code>state</Code>, com os mesmos valores. Assim a tela inteira reage do mesmo jeito a carregando, vazio e erro.
+        </p>,
+      ),
+      tableSection('Estado dos dados', 'O valor de `state` em DataTable, Metric, ChartCard, BarChart, LineChart, Donut e BarList.', ['Estado', 'Quando', 'O que o componente mostra'], [
+        [<Code>ready</Code>, 'Há dados.', 'O conteúdo.'],
+        [<Code>loading</Code>, 'A primeira busca ainda não voltou.', 'Formas de carregamento no desenho do conteúdo.'],
+        [<Code>no-data</Code>, 'Voltou vazio, sem filtro nem busca.', 'Estado vazio, com a ação de criar se houver.'],
+        [<Code>no-results</Code>, 'Voltou vazio por causa de filtro ou busca.', 'Estado vazio com "Limpar filtros".'],
+        [<Code>error</Code>, 'A chamada falhou.', 'Erro com "Tentar de novo" (onRetry).'],
+        [<Code>no-access</Code>, 'O perfil não pode ver.', 'Aviso de permissão, sem "Tentar de novo".'],
+        [<Code>unavailable</Code>, 'O recurso não existe ou está desligado.', 'Aviso neutro, sem "Tentar de novo".'],
+      ]),
+      section(
+        'Da resposta para o estado',
+        'dataStateOf faz a tradução: undefined é carregando, "forbidden" é sem acesso, null é erro e lista vazia é sem dados (ou nada encontrado, com filtro).',
+        code(
+          'TSX',
+          "const [turmas, setTurmas] = useState<Turma[] | null | 'forbidden'>();\nconst filtrando = busca !== '' || Object.keys(filtros).length > 0;\n\n<DataTable\n  label=\"Turmas\"\n  columns={colunas}\n  rows={Array.isArray(turmas) ? turmas : []}\n  rowId={(row) => row.id}\n  rowLabel={(row) => row.nome}\n  state={dataStateOf(turmas, { filtered: filtrando })}\n  onRetry={buscar}\n/>",
+        ),
+      ),
+      tableSection('Ordenação, página e busca', 'A tela guarda o valor, manda para a API e devolve a resposta. Busca, filtro e ordenação voltam para a página 1.', ['O quê', 'Formato', 'Onde'], [
+        ['Ordenação', <Code>{"{ field, direction: 'asc' | 'desc' }"}</Code>, 'sort e onSortChange da DataTable. Lista vazia é sem ordenação.'],
+        ['Página numerada', <Code>page, pageSize, total</Code>, 'Pagination. A primeira página é a 1.'],
+        ['Página por cursor', <Code>mode="cursor", hasMore, onLoadMore</Code>, 'Pagination com "Carregar mais", quando a API não informa o total.'],
+        ['Busca', <Code>onSearchChange</Code>, 'TableToolbar e FilterBar, já com a pausa na digitação.'],
+        ['Filtros', <Code>filters, value, onValueChange</Code>, 'FilterBar e TableToolbar. Com a lista inteira na tela, applyFilters filtra no navegador.'],
+      ]),
+      tableSection('Ações', 'A mesma forma em ações de linha, ações em massa, ActionMenu e OfferCard.', ['Campo', 'O que faz'], [
+        [<Code>id</Code>, 'Volta no aviso de que a pessoa escolheu a ação.'],
+        [<Code>label, icon</Code>, 'Texto e ícone. O texto é o verbo da ação.'],
+        [<Code>danger</Code>, 'Ação que apaga ou não tem volta: fica por último e em vermelho.'],
+        [<Code>disabled</Code>, 'Fica à vista, travada. Quem não tem permissão não recebe a ação na lista.'],
+      ]),
+      section(
+        'Exportar',
+        'A barra da tabela avisa o formato pedido. A tela gera o arquivo com o que está filtrado, não só com a página à mostra.',
+        code(
+          'TSX',
+          "const exportar = () =>\n  downloadText(\n    toCsv(encontradas, [\n      { header: 'Turma', value: (row) => row.nome },\n      { header: 'Pessoas', value: (row) => row.pessoas },\n    ]),\n    'turmas.csv',\n  );\n\n<TableToolbar exportFormats={['csv']} onExport={exportar} />",
+        ),
+      ),
+      tableSection('Checklist', 'Confira antes de publicar a tela.', ['Item'], [
+        ['Cada componente de dados recebe `state`, e a tela trata os sete valores.'],
+        ['Vazio por filtro e vazio de verdade têm textos e ações diferentes.'],
+        ['O erro tem "Tentar de novo"; sem acesso e indisponível não têm.'],
+        ['Busca, filtro e ordenação voltam para a página 1.'],
+        ['A ação destrutiva pede confirmação e fica por último.'],
+      ]),
+    ],
+  },
 ];
