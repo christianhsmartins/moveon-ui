@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, DescriptionList, EventCalendar, HeaderContent, Section, SectionGroup, Status, todayIso, type CalendarEvent } from '../../../../src/react';
+import { Button, DescriptionList, EventCalendar, HeaderContent, Section, SectionGroup, Status, formatDate, todayIso, type CalendarEvent } from '../../../../src/react';
 
 const mes = todayIso().slice(0, 7);
 const eventos: CalendarEvent[] = [
@@ -8,6 +8,9 @@ const eventos: CalendarEvent[] = [
   { id: 'e3', title: 'Prazo do módulo 2', start: `${mes}-11`, allDay: true, tone: 'warning' },
   { id: 'e4', title: 'Mentoria em grupo', start: `${mes}-18T14:00`, end: `${mes}-18T15:00`, tone: 'info', status: 'A confirmar' },
 ];
+
+/** "04/12/2026 às 09:00", ou só a data quando o evento dura o dia inteiro. */
+const quando = (evento: CalendarEvent) => formatDate(evento.start.slice(0, 10)) + (evento.allDay ? '' : ` às ${evento.start.slice(11, 16)}`);
 
 export default function Calendario() {
   const [aberto, setAberto] = useState<CalendarEvent | null>(eventos[0] ?? null);
@@ -22,7 +25,7 @@ export default function Calendario() {
         <Section title={aberto ? aberto.title : 'Evento'} aria-live="polite">
           {aberto ? (
             <>
-              <DescriptionList layout="stacked" items={[{ term: 'Quando', value: aberto.start.replace('T', ' às ') }, { term: 'Situação', value: <Status tone={aberto.status === 'Confirmado' ? 'success' : 'neutral'}>{aberto.status ?? 'Marcado'}</Status> }]} />
+              <DescriptionList layout="stacked" items={[{ term: 'Quando', value: quando(aberto) }, { term: 'Situação', value: <Status tone={aberto.status === 'Confirmado' ? 'success' : 'neutral'}>{aberto.status ?? 'Marcado'}</Status> }]} />
               <Button variant="secondary" size="sm">
                 Editar evento
               </Button>
